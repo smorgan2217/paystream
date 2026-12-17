@@ -9,8 +9,8 @@ Each step is approved by Seth before the next starts (framework section 3).
 | Step | Record | Status |
 | --- | --- | --- |
 | 1. Research | `RESEARCH.md` | Approved 17 Dec 2026 |
-| 1a. Design direction (added, Seth 17 Dec 2026) | Design canvas; the choice goes in `DECISIONS.md` | In progress |
-| 2. Kickoff questions | `DECISIONS.md` (answers) | In progress |
+| 1a. Design direction (added, Seth 17 Dec 2026) | [Design canvas](https://claude.ai/artifact/9hjhBHwQBduGhyyPYtnJsY): A Ledger, B Horizon, C Plain answer; the choice goes in `DECISIONS.md` | Waiting on Seth |
+| 2. Kickoff questions | `DECISIONS.md` (answers) | Waiting on Seth |
 | 3. Architecture | `ARCHITECTURE.md` (not written yet) | Not started |
 | 4. Spec | `SPEC.md` (not written yet) | Not started |
 | 5. Milestone plan | this file | Not started |

@@ -4,7 +4,7 @@ Newest first.
 
 ## 17 Dec 2026: research approved, repository pushed, design options started. No version: no code
 
-- Seth approved the research and created the GitHub repository. Design options are being made on a canvas for him to choose from.
+- Seth approved the research and created the GitHub repository. Three design directions, each with Today, the check-in and Timeline, are on a canvas (link in `PLAN.md`) for him to choose from. The figures are fake and come from one small forecast, so the directions can be compared.
 - **Tests:** none; there is no code.
 
 ## 17 Dec 2026: Milestone 0, step 1 (research). No version: no code
