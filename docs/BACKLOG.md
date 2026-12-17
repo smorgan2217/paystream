@@ -2,11 +2,11 @@
 
 ## Waiting on Seth's decision
 
-None open beyond the kickoff questions and the design choice (`PLAN.md`).
+The final design, architecture, spec and milestone plan (`PLAN.md`), and the bill inbox choice (`ARCHITECTURE.md`).
 
 ## Before 1.0.0
 
-- What 1.0.0 means for a private app, and which release checklist lines apply (brief; asked in the kickoff questions).
+None yet.
 
 ## Ideas Seth liked
 
@@ -23,4 +23,5 @@ None yet.
 
 ## Closed
 
+- What 1.0.0 means, and which release checks apply: answered by Seth, 17 Dec 2026 (`SPEC.md`).
 - The money rules and framework disagreements in `RESEARCH.md`, parts 1 and 7: approved by Seth, 17 Dec 2026.

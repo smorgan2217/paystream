@@ -20,7 +20,7 @@ At the start of every session read this file, `docs/PLAN.md` and the latest entr
 
 ## Design choices (Seth, 17 Dec 2026)
 
-For any new screen or a visible change of look, first propose a few different options on a design canvas, then build the one Seth picks. The awesome-design-md folder on his Mac is a source of ideas, never a look to copy.
+For any new screen or a visible change of look, first propose a few different options on a design canvas, then build the one Seth picks. The awesome-design-md folder on his Mac is a source of ideas, never a look to copy. The [final design](https://claude.ai/artifact/JE2ceNrCeSPyzehoUkn7UW) has three themes: Light, Dark and Classic Dark.
 
 ## Stack and commands
 
@@ -34,8 +34,8 @@ Build and test commands: added with the first sprint. Code is built in Claude Co
 | --- | --- |
 | `CLAUDE.md` | These rules |
 | `docs/BRIEF.md` | Seth's brief, word for word |
-| `docs/ARCHITECTURE.md` | Approved architecture (not written yet) |
-| `docs/SPEC.md` | Approved requirements (not written yet) |
+| `docs/ARCHITECTURE.md` | Architecture (waiting for approval) |
+| `docs/SPEC.md` | Requirements (waiting for approval) |
 | `docs/PLAN.md` | Milestones, sprints, acceptance criteria, status, what Seth needs to do |
 | `docs/PROGRESS.md` | Sprint log, newest first, with what was and was not tested |
 | `docs/DECISIONS.md` | Dated decisions in Seth's words |

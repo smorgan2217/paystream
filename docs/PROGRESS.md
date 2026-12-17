@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 17 Dec 2026: final design, architecture, spec and milestone plan, for approval. No version: no code
+
+- Kickoff questions answered. Final design drawn in three themes, with a new Funding screen.
+- `ARCHITECTURE.md`, `SPEC.md` and `PLAN.md` written and waiting for Seth.
+- **Checked:** paydays, the Saturday period, the worked example and the funding example, by throwaway scripts not kept here; text contrast of at least 4.5 to 1 in all three themes, by calculation; every design screen looked at.
+- **Not done:** nothing built or run on a phone. Microsoft sign-in not tried.
+
 ## 17 Dec 2026: research approved, repository pushed, design options started. No version: no code
 
 - Seth approved the research and created the GitHub repository. Three design directions, each with Today, the check-in and Timeline, are on a canvas (link in `PLAN.md`) for him to choose from. The figures are fake and come from one small forecast, so the directions can be compared.
