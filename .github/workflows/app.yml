@@ -35,17 +35,38 @@ jobs:
       - name: Test on iPhone
         run: |
           set -o pipefail
+          xcrun simctl bootstatus "$PHONE" -b
           xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build -resultBundlePath phone.xcresult 2>&1 | tee phone.log | grep -E "error:|AUDIT|Test Case.*(passed|failed)|\*\* " || { tail -60 phone.log; exit 1; }
       - name: Test on iPad
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           set -o pipefail
+          xcrun simctl shutdown "$PHONE" || true
+          xcrun simctl bootstatus "$PAD" -b
           xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo -only-testing:PayStreamUITests/PayStreamUITests/testSettings 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
       - name: Pictures
         if: always()
         run: |
           for device in phone pad; do
             [ -d $device.xcresult ] && xcrun xcresulttool export attachments --path $device.xcresult --output-path pictures/$device || true
+          done
+      # Small copies in the log, for reviewing from a place that can read logs but not downloads. Made-up figures only.
+      - name: Pictures in the log
+        if: always()
+        run: |
+          for device in phone pad; do
+            [ -f pictures/$device/manifest.json ] || continue
+            python3 - "$device" <<'PY'
+          import base64, json, os, re, subprocess, sys
+          folder = "pictures/" + sys.argv[1]
+          for test in json.load(open(folder + "/manifest.json")):
+              for shot in test["attachments"]:
+                  file = os.path.join(folder, shot["exportedFileName"])
+                  name = re.sub(r"_\d+_[0-9A-F-]+\.\w+$", "", shot["suggestedHumanReadableName"])
+                  if not file.lower().endswith((".png", ".jpg", ".jpeg", ".heic")) or not re.fullmatch(r"[a-z][a-zA-Z-]+", name): continue
+                  subprocess.run(["sips", "-Z", "1100", "-s", "format", "jpeg", "-s", "formatOptions", "45", file, "--out", "small.jpg"], check=True, capture_output=True)
+                  print("PICTURE", sys.argv[1] + "-" + name, base64.b64encode(open("small.jpg", "rb").read()).decode())
+          PY
           done
       - uses: actions/upload-artifact@v4
         if: always()

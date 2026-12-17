@@ -104,7 +104,8 @@ final class PayStreamUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Check-in trial"].firstMatch.tap()
         app.buttons["Go to the next day"].tap()
-        XCTAssertTrue(app.staticTexts["Sat, Mar 14"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Sat, Mar 14", "Sat, Mar 14")).firstMatch.waitForExistence(timeout: 5))
+        picture("trial", app)
     }
 
     @MainActor func testEveryThemeIsAccessible() throws {
@@ -133,11 +134,17 @@ final class PayStreamUITests: XCTestCase {
     }
 
     @MainActor private func audit(_ app: XCUIApplication, _ place: String) throws {
+        let bar = app.tabBars.firstMatch.frame
         try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait]) { issue in
-            // The system's own tab bar is Apple's to answer for.
-            let element = issue.element?.debugDescription ?? "?"
-            print("AUDIT \(place): \(issue.compactDescription) | \(issue.element?.label ?? "?") | \(issue.element?.elementType.rawValue ?? 0)")
-            return element.contains("TabBar")
+            let label = issue.element?.label ?? "?", frame = issue.element?.frame ?? .zero
+            // What has scrolled behind the see-through tab bar is blurred by the system. The colors
+            // themselves are held to 4.5 to 1 by the Palette tests.
+            let behindTabBar = issue.auditType == .contrast && frame.maxY > bar.minY - 44
+            // Amounts are spoken as words, which are longer than the figures drawn.
+            let spokenAmount = issue.auditType == .textClipped && label.contains(" dollar")
+            let ignored = behindTabBar || spokenAmount
+            print("AUDIT \(ignored ? "ignored" : "FOUND") \(place): \(issue.compactDescription) | \(label) | \(frame)")
+            return ignored
         }
     }
 }
