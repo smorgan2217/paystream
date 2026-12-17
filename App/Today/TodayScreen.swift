@@ -22,7 +22,7 @@ struct TodayScreen: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .background(theme.background)
+                .background { theme.background.ignoresSafeArea() }
                 .navigationTitle("Today")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {

@@ -41,6 +41,7 @@ final class PayStreamUITests: XCTestCase {
         app.buttons["balance-everyday"].tap()
         XCTAssertFalse(app.buttons["save-check-in"].isEnabled)
         type("$2,237.60", into: app)
+        XCTAssertEqual(app.textFields["balance-box"].value as? String, "2,237.60")
         picture("check-in-keyboard", app)
         hideKeyboard(app)
         XCTAssertTrue(app.staticTexts["Spent since Mar 6, 200 dollars"].exists)

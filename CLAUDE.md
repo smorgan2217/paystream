@@ -24,9 +24,26 @@ For any new screen or a visible change of look, first propose a few different op
 
 ## Stack and commands
 
-From the brief, **not approved until the architecture is**: Swift 6, SwiftUI, SwiftData, Swift Charts, iOS 26.0 and later, Foundation Models, PDFKit, Vision, UserNotifications, BackgroundTasks, Keychain. Ask before adding any third-party package; Apple frameworks and swift-nio-imap are allowed.
+Swift 6, SwiftUI, iOS and iPadOS 26.0 and later; SwiftData, Swift Charts, Foundation Models, PDFKit, Vision, UserNotifications, BackgroundTasks and Keychain as their milestones arrive. No outside packages; ask before adding one. Reasons are in `docs/ARCHITECTURE.md`.
 
-Build and test commands: added with the first sprint. Code is built in Claude Code on Seth's Mac.
+| Command | What it does |
+| --- | --- |
+| `scripts/check-rules.sh` | The product rules a script can see. Run it before every commit |
+| `swift test --package-path Packages/ForecastEngine` | The money math (Mac, or Linux with Swift 6) |
+| `swift test --package-path Packages/Palette` | Theme contrast |
+| `open PayStream.xcodeproj` | The app, on a Mac |
+
+Pushing a change to the app also builds and tests it on a GitHub Mac (`docs/TESTING.md`). Those minutes come out of the account's monthly allowance at ten times the rate, so test locally first and push once.
+
+## Conventions
+
+- `App/` is by feature. Anything placed in `App/` or `UITests/` joins the project by itself; the project file does not list files.
+- The version lives in `VERSION`. `scripts/stamp-version.sh` writes it, the date and the commit into each build.
+- Colors come only from `Packages/Palette`, through `@Environment(\.theme)`. Red is only for a balance under its floor, amber needs Seth, green is money in or done.
+- Side-by-side rows use `Flexible`, which stacks them at the largest text sizes.
+- A screen never adds up money. It asks `Ledger.forecast` or `CheckInDraft`. What a check-in shows while typing and what is saved come from the same calculation.
+- To confirm something posted, call `Ledger.post`, never set the posting directly: it puts a late confirmation into the check-in whose balance already had it.
+- Samples in `ForecastSamples` are invented and match the approved design.
 
 ## Records
 

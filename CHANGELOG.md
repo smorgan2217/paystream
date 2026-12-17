@@ -1,3 +1,14 @@
 # Changelog
 
-No version yet. The first build gets the first entry.
+## 0.1.0, 17 Dec 2026
+
+The check-in trial. All accounts and figures are made up.
+
+- Today shows two accounts: balance now, safe to spend and projected low.
+- Tap a balance to check in, right there. It works out what was spent, what is left for the pay period and what is safe to spend, as you type.
+- It asks why when there is more money than expected, and Undo takes back a saved check-in.
+- Light, Dark and Classic Dark, or match the iPhone.
+- Runs on iPhone and iPad.
+- Timeline, Bills and Inbox hold their places for later milestones.
+
+0.0.1 was an internal build of the same day.

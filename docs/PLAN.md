@@ -9,7 +9,7 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 | Milestone | At the end Seth can | Sprints | Version | Status |
 | --- | --- | --- | --- | --- |
 | 0. Plan | Read an approved design, architecture, spec and plan | - | none | Approved 17 Dec 2026 |
-| 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Not started |
+| 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Waiting on Seth |
 | 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 (estimate) | 0.2.0 | Not started |
 | 3. Looking ahead | See the deposit each account needs, try a spending account in What if, and be alerted in time | 4 (estimate) | 0.3.0 | Not started |
 | 4. Statements | Import a bank PDF on the phone and have it confirm the month | 4 (estimate) | 0.4.0 | Not started |
@@ -23,36 +23,36 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 
 Everything uses made-up figures. Seth asked for all three sprints to run without a stop: "Proceed to development, stop after M1."
 
-### Sprint 1.1: Project setup
+### Sprint 1.1: Project setup: done, 17 Dec 2026
 
 A new app on the iPhone with five tabs, three themes and an About page.
 
-- [ ] Builds and installs from Xcode under its own bundle ID, checked against the old app's.
-- [ ] Light, Dark, Classic Dark and Match iPhone work and are remembered.
-- [ ] Settings > About shows the version, build date and commit, stamped by a script.
-- [ ] A saved test value survives installing again from Xcode.
-- [ ] The rules check fails when a banned import or remote model name is added on purpose.
+- [x] Builds under its own bundle ID. Installing it and checking against the old app are Seth's, in `docs/setup/install-on-iphone.md`.
+- [x] Light, Dark, Classic Dark and Match iPhone work and are remembered.
+- [x] Settings > About shows the version, build date and commit, stamped by a script.
+- [ ] A saved test value survives installing again from Xcode. *Ready to try: the "First opened" time. Only a real phone can show it.*
+- [x] The rules check fails when a banned import or remote model name is added on purpose.
 
 Left out: anything to do with money.
 
-### Sprint 1.2: The engine
+### Sprint 1.2: The engine: done, 17 Dec 2026
 
 No new screens. The math, tested on its own, with an in-sprint review.
 
-- [ ] Paydays: every other Friday, holidays moved to the business day before, 26 and 27 paycheck years, three-paycheck months.
-- [ ] Every repeat, business-day and amount rule in the spec, including month ends, leap years and daylight saving.
-- [ ] The spec's worked example, a check-in over two pay periods, and a negative result.
-- [ ] Late money out counts tomorrow; late money in is left out.
-- [ ] Safe to spend drops when a bill after payday needs the money.
-- [ ] A 12-month forecast for three accounts is quick enough to run as a number is typed.
+- [x] Paydays: every other Friday, holidays moved to the business day before, 26 and 27 paycheck years, three-paycheck months.
+- [x] Every repeat, business-day and amount rule in the spec, including month ends, leap years and daylight saving.
+- [x] The spec's worked example, a check-in over two pay periods, and a negative result.
+- [x] Late money out counts tomorrow; late money in is left out.
+- [x] Safe to spend drops when a bill after payday needs the money.
+- [x] A 12-month forecast for three accounts is quick enough to run as a number is typed.
 
-### Sprint 1.3: The check-in on the phone
+### Sprint 1.3: The check-in on the phone: done in the simulator, 17 Dec 2026
 
-- [ ] Today shows two made-up accounts as designed; tapping a balance opens the check-in in place.
-- [ ] Figures update while typing; a pasted "$1,234.56" works.
-- [ ] Saving changes Today at once, with a light tap, and can be undone.
-- [ ] The negative-result question appears.
-- [ ] Works with VoiceOver and the largest text, in all three themes.
+- [x] Today shows two made-up accounts as designed; tapping a balance opens the check-in in place.
+- [x] Figures update while typing; a pasted "$1,234.56" works.
+- [x] Saving changes Today at once and can be undone. *The light tap can only be felt on a phone.*
+- [x] The negative-result question appears.
+- [x] Passes the accessibility audit in all three themes, and works at the largest text. *VoiceOver by ear is on the phone checklist.*
 
 Then the gate: full tests, independent review, walkthrough and questions.
 

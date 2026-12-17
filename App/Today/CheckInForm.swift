@@ -28,9 +28,9 @@ struct CheckInForm: View {
     var body: some View {
         let result = draft.result(id: UUID().uuidString)
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
+            Flexible(spacing: 0) {
                 Text(account.name).font(.headline).accessibilityAddTraits(.isHeader)
-                Spacer()
+                Spacer(minLength: 0)
                 Button("Cancel", action: close).foregroundStyle(theme.accent).frame(minHeight: 44)
             }
 
@@ -74,7 +74,11 @@ struct CheckInForm: View {
                     .focused($focus, equals: .balance)
                     .accessibilityLabel("Available balance your bank shows")
                     .accessibilityIdentifier("balance-box")
-                    .onChange(of: balanceText) { draft.balance = Cents(parsing: balanceText) }
+                    .onChange(of: balanceText) {
+                        // The box already shows a dollar sign, so a pasted one is dropped.
+                        balanceText.removeAll { $0 == "$" }
+                        draft.balance = Cents(parsing: balanceText)
+                    }
             }
             .font(.system(size: balanceSize, weight: .bold))
             .monospacedDigit()

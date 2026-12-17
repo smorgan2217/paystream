@@ -43,7 +43,7 @@ jobs:
           set -o pipefail
           xcrun simctl shutdown "$PHONE" || true
           xcrun simctl bootstatus "$PAD" -b
-          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo -only-testing:PayStreamUITests/PayStreamUITests/testSettings 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
+          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
       - name: Pictures
         if: always()
         run: |

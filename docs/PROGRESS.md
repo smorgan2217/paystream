@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 17 Dec 2026: Milestone 1 gate, v0.1.0 (waiting for Seth)
+
+Sprints 1.1 to 1.3 run together, at Seth's word.
+
+- **1.1** The Xcode project, five tabs, three themes and Match iPhone, About with a stamped version, and a check that fails when a product rule is broken. Runs on iPhone and iPad.
+- **1.2** `ForecastEngine`: money in whole cents, dates without time zones, Federal Reserve holidays, repeats, splits, check-ins, spending by pay period, a year of balances, safe to spend.
+- **1.3** Today and the check-in as designed, with Needs you showing bills he pays himself and anything late. A trial page moves the made-up calendar along.
+- **Found while building:** on the last day of a pay period the forecast would have forgotten the allowance still unspent; now it is taken off the next day. A pasted dollar sign showed twice. Both have tests.
+- **Differences from the plan:** built here and on GitHub's Mac builders rather than on Seth's Mac. The trial is kept in one small file, not SwiftData, which arrives with real accounts in Milestone 2. Needs you leaves out funding and emails until their milestones.
+- **Tests:** see the gate notes in `WALKTHROUGH-M1.md`. The engine's tests were themselves tested by breaking the math in ten places: all ten were caught, one only after a missing test was added.
+- **Not tested:** anything on a real phone or iPad: installing, data kept after installing again, the light taps, VoiceOver by ear, and how it feels.
+
 ## 17 Dec 2026: final design, architecture, spec and milestone plan, for approval. No version: no code
 
 - Kickoff questions answered. Final design drawn in three themes, with a new Funding screen.

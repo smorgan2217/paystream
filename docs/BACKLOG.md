@@ -10,7 +10,7 @@ None yet.
 
 ## Ideas Seth liked
 
-None yet.
+- What if: try a change before making it (in the spec, Milestone 3).
 
 ## After version 1
 
@@ -19,7 +19,8 @@ None yet.
 
 ## Parked findings and known limits
 
-None yet.
+- The app has no icon yet. Options on a canvas before 1.0.0.
+- A trial file that cannot be read is replaced by a fresh one. Fine for made-up data; Milestone 2's storage must never do this.
 
 ## Closed
 
