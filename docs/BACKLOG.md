@@ -2,7 +2,7 @@
 
 ## Waiting on Seth's decision
 
-- The eight money rules and three framework disagreements in `RESEARCH.md`, parts 1 and 7 (17 Dec 2026, research).
+None open beyond the kickoff questions and the design choice (`PLAN.md`).
 
 ## Before 1.0.0
 
@@ -23,4 +23,4 @@ None yet.
 
 ## Closed
 
-None yet.
+- The money rules and framework disagreements in `RESEARCH.md`, parts 1 and 7: approved by Seth, 17 Dec 2026.

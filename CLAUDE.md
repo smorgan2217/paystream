@@ -18,6 +18,10 @@ At the start of every session read this file, `docs/PLAN.md` and the latest entr
 - A statement that does not balance to the cent is never saved.
 - An edit opens in place, inside the row or card being looked at.
 
+## Design choices (Seth, 17 Dec 2026)
+
+For any new screen or a visible change of look, first propose a few different options on a design canvas, then build the one Seth picks. The awesome-design-md folder on his Mac is a source of ideas, never a look to copy.
+
 ## Stack and commands
 
 From the brief, **not approved until the architecture is**: Swift 6, SwiftUI, SwiftData, Swift Charts, iOS 26.0 and later, Foundation Models, PDFKit, Vision, UserNotifications, BackgroundTasks, Keychain. Ask before adding any third-party package; Apple frameworks and swift-nio-imap are allowed.

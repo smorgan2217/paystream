@@ -8,8 +8,9 @@ Each step is approved by Seth before the next starts (framework section 3).
 
 | Step | Record | Status |
 | --- | --- | --- |
-| 1. Research | `RESEARCH.md` | Waiting on Seth |
-| 2. Kickoff questions | `DECISIONS.md` (answers) | Not started |
+| 1. Research | `RESEARCH.md` | Approved 17 Dec 2026 |
+| 1a. Design direction (added, Seth 17 Dec 2026) | Design canvas; the choice goes in `DECISIONS.md` | In progress |
+| 2. Kickoff questions | `DECISIONS.md` (answers) | In progress |
 | 3. Architecture | `ARCHITECTURE.md` (not written yet) | Not started |
 | 4. Spec | `SPEC.md` (not written yet) | Not started |
 | 5. Milestone plan | this file | Not started |
@@ -23,5 +24,7 @@ The brief's outline, not yet a plan: 1 Forecast and check-ins; 2 Statement impor
 
 | Item | Status |
 | --- | --- |
-| Create an empty private GitHub repository named `paystream` | Needed now |
-| Approve the research, or say what to change | Needed now |
+| Create an empty private GitHub repository named `paystream` | Done 17 Dec 2026 |
+| Approve the research | Done 17 Dec 2026 |
+| Pick a design direction from the canvas | Needed now |
+| Answer the kickoff questions | Needed now |

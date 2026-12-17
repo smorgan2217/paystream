@@ -1,6 +1,6 @@
 # Research: platform and technical risks
 
-17 Dec 2026. Status: **waiting for Seth's approval** (Milestone 0, step 1). As the brief asks, this looks at whether the plan will work on the platform, not at competitors or pricing.
+17 Dec 2026. Status: **approved by Seth, 17 Dec 2026**, with its recommendations (Milestone 0, step 1). As the brief asks, this looks at whether the plan will work on the platform, not at competitors or pricing.
 
 ## Bottom line
 
