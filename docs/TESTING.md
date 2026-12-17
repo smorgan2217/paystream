@@ -9,7 +9,7 @@
 | Theme contrast | `swift test --package-path Packages/Palette` | Same |
 | The app, in a simulator | `xcodebuild test -project PayStream.xcodeproj -scheme PayStream -destination 'platform=iOS Simulator,name=<a simulator>'` | Mac |
 
-Every push that changes the app also builds it and runs the simulator tests on a GitHub Mac (`.github/workflows/app.yml`), which keeps pictures of the screens for 14 days. Mac builders use the account's included GitHub minutes ten times as fast as ordinary ones, so it runs only when the app changed.
+Every push that changes the app first runs the engine and theme tests on a Linux builder, then builds the app and runs the simulator tests on a GitHub Mac (`.github/workflows/app.yml`), which keeps pictures of the screens for 14 days. Mac builders use the account's included GitHub minutes ten times as fast as ordinary ones, so it runs only when the app changed.
 
 ## What each kind proves
 

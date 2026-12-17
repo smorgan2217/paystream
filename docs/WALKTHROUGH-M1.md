@@ -35,4 +35,15 @@ Follow [Putting PayStream on your iPhone or iPad](setup/install-on-iphone.md). O
 
 ## Tests and review
 
-(filled in at the gate)
+- **Engine:** 69 tests passed. **Themes:** 3 passed. **Rules check:** passed, and catches each rule broken on purpose.
+- **iPhone simulator** (16 Pro Max): 7 of 7 passed, including the accessibility audit in all three themes and the largest text. **iPad simulator** (13-inch): the main check-in path passed. GitHub run 50173580792, commit `fb29e88`.
+- **Independent review:** three must-fix findings, all fixed. One should-fix is yours to decide (question 1). Full list in [reviews/M1.md](reviews/M1.md).
+- **Not tested:** a real iPhone or iPad. That covers installing, signing, data kept after installing again, the light taps, VoiceOver by ear, Match iPhone switching, and how it feels.
+
+## Questions
+
+1. Your paycheck or a bill sometimes lands a day or two early. Should a check-in also list the next three days, unticked, so you can tick it?
+2. Is a check-in quick enough to do every few days? If not, which part slows you down?
+3. Did you believe safe to spend, or want to check it by hand?
+4. With the keyboard up, Save is out of sight until you tap Done. Is that fine, or should Save sit on the bar above the keyboard?
+5. What would you change, add or take away?
