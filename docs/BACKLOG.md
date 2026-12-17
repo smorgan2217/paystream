@@ -3,8 +3,6 @@
 ## Waiting on Seth's decision
 
 - How an iPad and iPhone stay in step: an encrypted copy by hand, or sync through iCloud, which changes a product rule (`SPEC.md`, iPad). Before Milestone 6.
-- What to do with something that posts before its date, such as a paycheck a day early (M1-R8). Before Milestone 2. Suggested: a check-in also lists the next three days, unticked.
-- Whether Save belongs on the bar above the keyboard.
 
 ## Before 1.0.0
 
@@ -15,6 +13,9 @@
 - The build date uses the builder's time zone.
 
 ## Ideas Seth liked
+
+- Ask again whether safe to spend is believable, once real bills are in: the Milestone 2 gate (Seth, 17 Dec 2026).
+- Ask again whether a check-in is quick enough as features arrive (Seth, 17 Dec 2026).
 
 - What if: try a change before making it (in the spec, Milestone 3).
 
@@ -29,6 +30,9 @@
 - A trial file that cannot be read is replaced by a fresh one. Fine for made-up data; Milestone 2's storage must never do this.
 
 ## Closed
+
+- Money that posts before its date (M1-R8): a check-in will also list the next three days, unticked. Seth, 17 Dec 2026, at 0.1.0. Sprint 2.1.
+- Save with the keyboard up: keep it reachable. Seth, 17 Dec 2026, at 0.1.0. Options in Sprint 2.1, built in 2.2.
 
 - What 1.0.0 means, and which release checks apply: answered by Seth, 17 Dec 2026 (`SPEC.md`).
 - The money rules and framework disagreements in `RESEARCH.md`, parts 1 and 7: approved by Seth, 17 Dec 2026.

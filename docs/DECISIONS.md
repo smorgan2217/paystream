@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 17 Dec 2026: Milestone 1 approved, with answers to the gate questions (Seth)
+
+"Continue!"
+
+1. **Early items.** A check-in should list the next three days, unticked: "Yes, that's fine." Sprint 2.1.
+2. **Is a check-in quick enough?** "Yes, I think it is. Will test more as more features come online."
+3. **Is safe to spend believable?** "until I can add bills and everything it's hard to say. Will have to revisit later in development." Asked again at the Milestone 2 gate.
+4. **Save with the keyboard up.** "Prefer save to be available without collapsing keyboard, from a UX perspective. Look into best practices for UI if we need to pop the save button out elsewhere so it feels natural when the keyboard is up." Options on the Sprint 2.1 canvas, built in 2.2.
+5. **Anything to change?** "Nothing yet, but we're very early on. So can revisit."
+6. **Where the project lives:** "the local repo will be in the root, Paystream folder". Taken as `~/Paystream`, linked to GitHub there.
+
+Milestone 2's sprints are proposed in `proposals/M2-plan.md` and start once Seth approves them.
+
 ## 17 Dec 2026: design, spec, plan and architecture approved, with notes (Seth)
 
 "All approved, with the notes from above added. Proceed to development, stop after M1."

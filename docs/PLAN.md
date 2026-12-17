@@ -9,8 +9,8 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 | Milestone | At the end Seth can | Sprints | Version | Status |
 | --- | --- | --- | --- | --- |
 | 0. Plan | Read an approved design, architecture, spec and plan | - | none | Approved 17 Dec 2026 |
-| 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Waiting on Seth |
-| 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 (estimate) | 0.2.0 | Not started |
+| 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Approved 17 Dec 2026 |
+| 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 | 0.2.0 | Plan waiting on Seth (`proposals/M2-plan.md`) |
 | 3. Looking ahead | See the deposit each account needs, try a spending account in What if, and be alerted in time | 4 (estimate) | 0.3.0 | Not started |
 | 4. Statements | Import a bank PDF on the phone and have it confirm the month | 4 (estimate) | 0.4.0 | Not started |
 | 5. Bill emails | Forward a bill and see the forecast update itself | 4 (estimate) | 0.5.0 | Not started |
@@ -19,7 +19,7 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 
 **Changed from the brief's four milestones:** its Milestone 1 is split in three, so the check-in is tried first and real figures arrive with a backup; Funding is new; statements and emails move one place each.
 
-## Milestone 1: Check-in trial
+## Milestone 1: Check-in trial: approved by Seth, 17 Dec 2026
 
 Everything uses made-up figures. Seth asked for all three sprints to run without a stop: "Proceed to development, stop after M1."
 
@@ -90,8 +90,9 @@ Steps 3 to 6 are put to Seth together, at his word ("go ahead and send those doc
 | Say how long a Workday deposit change takes to reach a paycheck | Milestone 0 | Done: 14 days, with padding |
 | Choose Microsoft 365 or Gmail for bills | Milestone 0 | Done: Microsoft 365 |
 | Decide how an iPad and iPhone stay in step, if they should | Before Milestone 6 | Open |
-| Clone the repository on the Mac | Milestone 1 gate | Not started |
-| Have Xcode 26 or later, signed in with the developer account | Milestone 1 gate | Not started |
-| Turn on Developer Mode on the iPhone | Milestone 1 gate | Not started |
+| Clone the repository on the Mac, into ~/Paystream | Milestone 1 gate | Seth doing it |
+| Have Xcode 26 or later, signed in with the developer account | Milestone 1 gate | Seth doing it |
+| Turn on Developer Mode on the iPhone | Milestone 1 gate | Seth doing it |
+| Push the v0.1.0 tag from the Mac | Milestone 1 gate | Seth doing it |
 | Describe the statement's columns, or redact a page on the Mac | Before Milestone 4 | Not started |
 | Create the bills mailbox and app registration | Before Milestone 5 | Not started |
