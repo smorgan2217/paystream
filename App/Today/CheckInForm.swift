@@ -70,17 +70,14 @@ struct CheckInForm: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Available balance your bank shows").font(.subheadline).foregroundStyle(theme.secondary).accessibilityHidden(true)
             HStack(spacing: 2) {
-                Text("$").accessibilityHidden(true)
+                // A pasted amount may bring its own. What he typed is never rewritten: doing that while he types can lose a digit.
+                if !balanceText.contains("$") { Text("$").accessibilityHidden(true) }
                 TextField("", text: $balanceText, prompt: Text("0.00").foregroundStyle(theme.secondary))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .balance)
                     .accessibilityLabel("Available balance your bank shows")
                     .accessibilityIdentifier("balance-box")
-                    .onChange(of: balanceText) {
-                        // The box already shows a dollar sign, so a pasted one is dropped.
-                        balanceText.removeAll { $0 == "$" }
-                        draft.balance = Cents(parsing: balanceText)
-                    }
+                    .onChange(of: balanceText) { draft.balance = Cents(parsing: balanceText) }
             }
             .font(.system(size: balanceSize, weight: .bold))
             .monospacedDigit()
