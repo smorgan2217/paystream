@@ -1,0 +1,401 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		504159535400000000000001 /* ForecastEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000002 /* ForecastEngine */; };
+		504159535400000000000003 /* ForecastSamples in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000004 /* ForecastSamples */; };
+		504159535400000000000005 /* Palette in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000006 /* Palette */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		504159535400000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504159535400000000000008 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 504159535400000000000009;
+			remoteInfo = PayStream;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		50415953540000000000000A /* PayStream.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PayStream.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		50415953540000000000000B /* PayStreamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PayStreamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		50415953540000000000000C /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/App.xcconfig; sourceTree = "<group>"; };
+		50415953540000000000000D /* VERSION */ = {isa = PBXFileReference; lastKnownFileType = text; path = VERSION; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		50415953540000000000000E /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		50415953540000000000000F /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		504159535400000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				504159535400000000000001 /* ForecastEngine in Frameworks */,
+				504159535400000000000003 /* ForecastSamples in Frameworks */,
+				504159535400000000000005 /* Palette in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		504159535400000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		504159535400000000000012 = {
+			isa = PBXGroup;
+			children = (
+				50415953540000000000000E /* App */,
+				50415953540000000000000F /* UITests */,
+				50415953540000000000000C /* App.xcconfig */,
+				50415953540000000000000D /* VERSION */,
+				504159535400000000000013 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		504159535400000000000013 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				50415953540000000000000A /* PayStream.app */,
+				50415953540000000000000B /* PayStreamUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		504159535400000000000009 /* PayStream */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 504159535400000000000014 /* Build configuration list for PBXNativeTarget "PayStream" */;
+			buildPhases = (
+				504159535400000000000015 /* Sources */,
+				504159535400000000000010 /* Frameworks */,
+				504159535400000000000016 /* Resources */,
+				504159535400000000000017 /* Stamp the version */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				50415953540000000000000E /* App */,
+			);
+			name = PayStream;
+			packageProductDependencies = (
+				504159535400000000000002 /* ForecastEngine */,
+				504159535400000000000004 /* ForecastSamples */,
+				504159535400000000000006 /* Palette */,
+			);
+			productName = PayStream;
+			productReference = 50415953540000000000000A /* PayStream.app */;
+			productType = "com.apple.product-type.application";
+		};
+		504159535400000000000018 /* PayStreamUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 504159535400000000000019 /* Build configuration list for PBXNativeTarget "PayStreamUITests" */;
+			buildPhases = (
+				50415953540000000000001A /* Sources */,
+				504159535400000000000011 /* Frameworks */,
+				50415953540000000000001B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				50415953540000000000001C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				50415953540000000000000F /* UITests */,
+			);
+			name = PayStreamUITests;
+			productName = PayStreamUITests;
+			productReference = 50415953540000000000000B /* PayStreamUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		504159535400000000000008 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					504159535400000000000009 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					504159535400000000000018 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 504159535400000000000009;
+					};
+				};
+			};
+			buildConfigurationList = 50415953540000000000001D /* Build configuration list for PBXProject "PayStream" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 504159535400000000000012;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				50415953540000000000001E /* XCLocalSwiftPackageReference "Packages/ForecastEngine" */,
+				50415953540000000000001F /* XCLocalSwiftPackageReference "Packages/Palette" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 504159535400000000000013 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				504159535400000000000009 /* PayStream */,
+				504159535400000000000018 /* PayStreamUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		504159535400000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50415953540000000000001B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		504159535400000000000017 /* Stamp the version */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Stamp the version";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/stamp-version.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		504159535400000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50415953540000000000001A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		50415953540000000000001C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 504159535400000000000009 /* PayStream */;
+			targetProxy = 504159535400000000000007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		504159535400000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 50415953540000000000000C /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		504159535400000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 50415953540000000000000C /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		504159535400000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PayStream;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				PRODUCT_NAME = PayStream;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+			};
+			name = Debug;
+		};
+		504159535400000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PayStream;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				PRODUCT_NAME = PayStream;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+			};
+			name = Release;
+		};
+		504159535400000000000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.idlefalse.paystream.uitests;
+				PRODUCT_NAME = PayStreamUITests;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TEST_TARGET_NAME = PayStream;
+			};
+			name = Debug;
+		};
+		504159535400000000000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.idlefalse.paystream.uitests;
+				PRODUCT_NAME = PayStreamUITests;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TEST_TARGET_NAME = PayStream;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		50415953540000000000001D /* Build configuration list for PBXProject "PayStream" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				504159535400000000000020 /* Debug */,
+				504159535400000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		504159535400000000000014 /* Build configuration list for PBXNativeTarget "PayStream" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				504159535400000000000022 /* Debug */,
+				504159535400000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		504159535400000000000019 /* Build configuration list for PBXNativeTarget "PayStreamUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				504159535400000000000024 /* Debug */,
+				504159535400000000000025 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		50415953540000000000001E /* XCLocalSwiftPackageReference "Packages/ForecastEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ForecastEngine;
+		};
+		50415953540000000000001F /* XCLocalSwiftPackageReference "Packages/Palette" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Palette;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		504159535400000000000002 /* ForecastEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ForecastEngine;
+		};
+		504159535400000000000004 /* ForecastSamples */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ForecastSamples;
+		};
+		504159535400000000000006 /* Palette */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Palette;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 504159535400000000000008 /* Project object */;
+}

@@ -1,0 +1,8 @@
+// Settings shared by every build. The version is in the VERSION file and is stamped in by scripts/stamp-version.sh.
+PRODUCT_BUNDLE_IDENTIFIER = com.idlefalse.paystream
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1,2
+SWIFT_VERSION = 6.0
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = AZ6TDZS7J6

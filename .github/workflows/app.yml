@@ -1,0 +1,51 @@
+# Builds the app and runs its tests in simulators, because the place it is written has no Xcode.
+# A Mac builder uses the account's included minutes ten times as fast as Linux, so it runs only
+# when something in the app changed, and a newer push cancels an older run.
+name: App
+on:
+  push:
+    branches: [main]
+    paths: [App/**, Packages/**, UITests/**, Config/**, PayStream.xcodeproj/**, scripts/**, VERSION, .github/workflows/app.yml]
+concurrency:
+  group: app
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Rules
+        run: scripts/check-rules.sh && scripts/check-rules.sh --self-test
+      - name: Simulators
+        run: |
+          xcodebuild -version
+          runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
+          ipad=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if 'iPad-Air-13' in d['identifier'] or 'iPad-Pro-13' in d['identifier']][-1])")
+          echo "PHONE=$(xcrun simctl create Phone com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max "$runtime")" >> "$GITHUB_ENV"
+          echo "PAD=$(xcrun simctl create Pad "$ipad" "$runtime")" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build 2>&1 | tee build.log | grep -E "error:|warning:|\*\* " || { tail -60 build.log; exit 1; }
+      - name: Test on iPhone
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build -resultBundlePath phone.xcresult 2>&1 | tee phone.log | grep -E "error:|AUDIT|Test Case.*(passed|failed)|\*\* " || { tail -60 phone.log; exit 1; }
+      - name: Test on iPad
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo -only-testing:PayStreamUITests/PayStreamUITests/testSettings 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
+      - name: Pictures
+        if: always()
+        run: |
+          for device in phone pad; do
+            [ -d $device.xcresult ] && xcrun xcresulttool export attachments --path $device.xcresult --output-path pictures/$device || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures, retention-days: 14, if-no-files-found: ignore }

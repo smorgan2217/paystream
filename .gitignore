@@ -11,5 +11,7 @@ build/
 *.p12
 *.mobileprovision
 *.pdf
+*.xcresult
+pictures/
 !**/FakeStatements/*.pdf
 /private/

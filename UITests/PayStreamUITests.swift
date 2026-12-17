@@ -1,0 +1,143 @@
+import XCTest
+
+/// The main paths, in a simulator. Figures are the made-up ones from the approved design.
+final class PayStreamUITests: XCTestCase {
+    private func launch(theme: String = "light", textSize: String? = nil, fresh: Bool = true) -> XCUIApplication {
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launchArguments = ["-theme", theme, "-matchesPhone", "NO"]
+        if fresh { app.launchArguments.append("-startFresh") }
+        if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
+        app.launch()
+        XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 20))
+        return app
+    }
+
+    private func picture(_ name: String, _ app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func type(_ text: String, into app: XCUIApplication) {
+        let box = app.textFields["balance-box"]
+        XCTAssertTrue(box.waitForExistence(timeout: 5))
+        box.tap()
+        box.typeText(text)
+    }
+
+    private func hideKeyboard(_ app: XCUIApplication) {
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+    }
+
+    func testCheckInFromStartToUndo() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2437 dollars and 60 cents"))
+        XCTAssertTrue(app.otherElements["safe-everyday"].label.contains("493 dollars and 41 cents"))
+        XCTAssertTrue(app.otherElements["low-everyday"].label.contains("553 dollars and 41 cents"))
+        XCTAssertTrue(app.otherElements["low-truck"].label.contains("$30 under floor"))
+
+        app.buttons["balance-everyday"].tap()
+        XCTAssertFalse(app.buttons["save-check-in"].isEnabled)
+        type("$2,237.60", into: app)
+        picture("check-in-keyboard", app)
+        hideKeyboard(app)
+        XCTAssertTrue(app.staticTexts["Spent since Mar 6, 200 dollars"].exists)
+        XCTAssertTrue(app.staticTexts["$80.00 left through Mar 20, about $11.43 a day. $60.00 ahead of pace."].exists)
+        XCTAssertTrue(app.staticTexts["Safe to spend will be, 293 dollars and 41 cents"].exists)
+
+        app.buttons["save-check-in"].tap()
+        XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2237 dollars and 60 cents"))
+        XCTAssertTrue(app.otherElements["safe-everyday"].label.contains("293 dollars and 41 cents"))
+        picture("after-saving", app)
+
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2437 dollars and 60 cents"))
+    }
+
+    func testMoreThanExpectedAsksWhy() {
+        let app = launch()
+        app.buttons["balance-everyday"].tap()
+        type("2500", into: app)
+        hideKeyboard(app)
+        XCTAssertTrue(app.staticTexts["More than expected, 62 dollars and 40 cents"].exists)
+        XCTAssertFalse(app.buttons["save-check-in"].isEnabled)
+        picture("more-than-expected", app)
+        // Unticking the bill that had not posted answers it.
+        app.buttons["tick-power"].tap()
+        XCTAssertTrue(app.staticTexts["Spent since Mar 6, 100 dollars"].exists)
+        XCTAssertTrue(app.buttons["save-check-in"].isEnabled)
+        app.buttons["tick-power"].tap()
+        app.buttons["It was a refund or deposit"].tap()
+        XCTAssertTrue(app.staticTexts["Counted as money in, 62 dollars and 40 cents"].exists)
+        XCTAssertTrue(app.buttons["save-check-in"].isEnabled)
+    }
+
+    func testWhatIsSavedIsStillThereNextTime() {
+        var app = launch()
+        app.buttons["balance-truck"].tap()
+        type("150", into: app)
+        hideKeyboard(app)
+        app.buttons["It was a refund or deposit"].tap()
+        app.buttons["save-check-in"].tap()
+        XCTAssertTrue(app.buttons["balance-truck"].waitForExistence(timeout: 5))
+        app.terminate()
+        app = launch(fresh: false)
+        XCTAssertTrue(app.buttons["balance-truck"].label.contains("150 dollars"))
+    }
+
+    func testSettings() {
+        let app = launch()
+        app.buttons["Settings"].firstMatch.tap()
+        app.buttons["About"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["First opened"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["0.0.0"].exists)
+        XCTAssertFalse(app.staticTexts["unknown"].exists)
+        picture("about", app)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Appearance"].firstMatch.tap()
+        app.buttons["theme-classicDark"].tap()
+        XCTAssertTrue(app.buttons["theme-classicDark"].isSelected)
+        picture("appearance", app)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Check-in trial"].firstMatch.tap()
+        app.buttons["Go to the next day"].tap()
+        XCTAssertTrue(app.staticTexts["Sat, Mar 14"].waitForExistence(timeout: 5))
+    }
+
+    func testEveryThemeIsAccessible() throws {
+        for theme in ["light", "dark", "classicDark"] {
+            let app = launch(theme: theme)
+            picture("today-\(theme)", app)
+            try audit(app, "Today, \(theme)")
+            app.buttons["balance-everyday"].tap()
+            type("2237.60", into: app)
+            hideKeyboard(app)
+            picture("check-in-\(theme)", app)
+            try audit(app, "Check-in, \(theme)")
+        }
+    }
+
+    func testLargestText() throws {
+        let app = launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        picture("largest-text-today", app)
+        app.buttons["balance-everyday"].tap()
+        type("2237.60", into: app)
+        hideKeyboard(app)
+        picture("largest-text-check-in", app)
+        app.swipeUp()
+        picture("largest-text-check-in-lower", app)
+        XCTAssertTrue(app.buttons["save-check-in"].exists)
+    }
+
+    private func audit(_ app: XCUIApplication, _ place: String) throws {
+        try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait]) { issue in
+            // The system's own tab bar is Apple's to answer for.
+            let element = issue.element?.debugDescription ?? "?"
+            print("AUDIT \(place): \(issue.compactDescription) | \(issue.element?.label ?? "?") | \(issue.element?.elementType.rawValue ?? 0)")
+            return element.contains("TabBar")
+        }
+    }
+}
