@@ -9,11 +9,16 @@ One time, about 15 minutes. Nothing here asks for a password in chat.
 3. Open **Terminal** and run these, one at a time:
 
    ```
-   cd ~/Developer 2>/dev/null || mkdir -p ~/Developer && cd ~/Developer
-   git clone https://github.com/smorgan2217/paystream
-   cd paystream
+   mkdir -p ~/Paystream && cd ~/Paystream
+   git init
+   git remote add origin https://github.com/smorgan2217/paystream.git
+   git pull origin main
+   git branch -M main
+   git branch -u origin/main
    open PayStream.xcodeproj
    ```
+
+   The project lives in the **Paystream** folder in your home folder. If `git pull` says files "would be overwritten", nothing was changed: move those files out of the folder and run `git pull origin main` again.
 
    Xcode opens with App, UITests and two packages in the list on the left.
 
@@ -33,6 +38,6 @@ One time, about 15 minutes. Nothing here asks for a password in chat.
 
 ## Part 4. Later versions
 
-1. In Terminal: `cd ~/Developer/paystream && git pull`
+1. In Terminal: `cd ~/Paystream && git pull`
 2. In Xcode: press **Run**.
 3. On the phone: **Settings > About** shows the new version, and **First opened** has not changed.
