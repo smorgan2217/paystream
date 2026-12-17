@@ -2,7 +2,7 @@
 
 ## Waiting on Seth's decision
 
-The final design, architecture, spec and milestone plan (`PLAN.md`), and the bill inbox choice (`ARCHITECTURE.md`).
+- How an iPad and iPhone stay in step: an encrypted copy by hand, or sync through iCloud, which changes a product rule (`SPEC.md`, iPad). Before Milestone 6.
 
 ## Before 1.0.0
 

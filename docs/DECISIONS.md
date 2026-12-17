@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 17 Dec 2026: design, spec, plan and architecture approved, with notes (Seth)
+
+"All approved, with the notes from above added. Proceed to development, stop after M1."
+
+1. **Workday lead time.** "14 days is good enough. It's probably a little less than that, but for planning purposes that's good to have some padding built in."
+2. **Bill inbox.** Microsoft 365: "That's fine. It will have permissions to reach it, but we can still specify that we only want it pulling emails from one inbox, right?" Yes: fixed in one place and held by a test.
+3. **Check-ins and statements.** "the 'check in' is just kind of a snapshot in time, whereas the monthly reconcile will go back and validate those check-ins ... So those will need to be planned out to work together, not against each other. The reconciliation is a true up, but is not real time". Written into the spec, section 9.
+4. **Funding.** "Funding will work for all accounts, including the truck account. The app can make a recommended funding amount, and I will put in what I'm actually funding it with." It may recommend less: "Then I can decide if that's something I actually want to do."
+5. **What if.** "I like the 'what if' scenario builder concept."
+6. **iPad.** "it may be worth adding in an iPad version alongside. It seems it would be easier done now than after the fact?? Just a thought." Taken as: run on iPad from the start, a layout made for it in Milestone 6, and how the two stay in step is asked later.
+7. **1.0.0** "can be after Milestone 5."
+8. **Renewals.** "If app registration, or other tokens, keys, etc. are needed, there should be a place in the app to set when those expire, and be accompanied by proactive alerts to update them."
+
 ## 17 Dec 2026: kickoff answers and the design choice (Seth)
 
 1. **Design.** "I like the overall look of Today and Check In for A. But I like the Timeline from B more. And I always prefer a few theme options. Light (like A), Dark (like B), and Classic Dark (black with typical lighter accents)." Direction C was not chosen.

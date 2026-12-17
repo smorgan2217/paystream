@@ -1,8 +1,8 @@
 # PayStream: standing rules for every session
 
-A private, single-user iPhone app that projects the balance of each checking account from paychecks, bills and transfers, corrected by the real bank balance. Seth Morgan is the owner; the agent builds it. `docs/BRIEF.md` is what he asked for.
+A private, single-user iPhone and iPad app that projects the balance of each checking account from paychecks, bills and transfers, corrected by the real bank balance. Seth Morgan is the owner; the agent builds it. `docs/BRIEF.md` is what he asked for.
 
-**Now:** Milestone 0, planning only. Write no app code until the research, architecture, spec and milestone plan are approved (`docs/PLAN.md`).
+**Now:** see the milestone table in `docs/PLAN.md`.
 
 At the start of every session read this file, `docs/PLAN.md` and the latest entries in `docs/PROGRESS.md` and `docs/DECISIONS.md`, then tell Seth in three lines where the project stands.
 
@@ -34,8 +34,8 @@ Build and test commands: added with the first sprint. Code is built in Claude Co
 | --- | --- |
 | `CLAUDE.md` | These rules |
 | `docs/BRIEF.md` | Seth's brief, word for word |
-| `docs/ARCHITECTURE.md` | Architecture (waiting for approval) |
-| `docs/SPEC.md` | Requirements (waiting for approval) |
+| `docs/ARCHITECTURE.md` | Approved architecture |
+| `docs/SPEC.md` | Approved requirements |
 | `docs/PLAN.md` | Milestones, sprints, acceptance criteria, status, what Seth needs to do |
 | `docs/PROGRESS.md` | Sprint log, newest first, with what was and was not tested |
 | `docs/DECISIONS.md` | Dated decisions in Seth's words |

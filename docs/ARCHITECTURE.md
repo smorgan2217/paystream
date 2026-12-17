@@ -1,6 +1,6 @@
 # PayStream: architecture
 
-Proposed 17 Dec 2026. Status: **waiting for Seth's approval.** Once approved it is locked and changes only through the change process.
+Status: **approved by Seth, 17 Dec 2026**, with his notes of the same day written in. Locked; it changes only through the change process.
 
 ## In short
 
@@ -11,7 +11,7 @@ One native iPhone app, no server, no account. All the money math sits in one tes
 | Part | Choice | Why |
 | --- | --- | --- |
 | Language and screens | Swift 6, SwiftUI, Swift Charts | Native feel, and the only way to reach Apple's on-device model |
-| Runs on | iOS 26.0 and later, iPhone only | The on-device model and table reading start there |
+| Runs on | iOS and iPadOS 26.0 and later | The on-device model and table reading start there |
 | Storage | SwiftData, two separate stores | Built in; two stores let statements have stronger protection |
 | Money math | `ForecastEngine`, a local package | One source for every balance; tested on its own in seconds |
 | Statement reading | PDFKit, then Vision, then Apple's on-device model | Yours have selectable text, so PDFKit should do nearly all of it |
@@ -48,6 +48,7 @@ Built on the brief's table. Changes for what Seth asked on 17 Dec are marked **n
 | Deposit split | Income schedule, account, fixed amount or "the rest", **new** from-date and state (planned, requested, confirmed) |
 | Occurrence | Schedule, account, expected date and amount, updated amount and source, actual date and amount, state, paid flag, link to its email or statement line |
 | Check-in | Account, date, balance, unscheduled spending, the occurrences that balance already included |
+| Renewal | **new** Name, what it is for, expiry date or last time it worked. Never the secret itself |
 | What-if plan | **new** A name and a list of changes (accounts, splits, bill moves). Kept apart; never used for live figures or alerts |
 | Email bill, sender rule | As in the brief |
 | Alert rule, alert sent | Type, account, threshold, switch; what was sent, so nothing repeats |
@@ -80,7 +81,7 @@ Seth confirmed an app registration is possible on his idlefalse domain. That cha
 | Access it grants | **Read access to every mailbox you can open there**, not only the bills one | Only that inbox |
 | Main risk | Some developers report being asked to sign in far more often | Google calls app passwords "not recommended" |
 
-**Recommendation: Microsoft 365, read-only.** The app will only ever ask for the one address. The wider access is the real cost: anyone with the unlocked phone's sign-in could read your other idlefalse mail, including app support mail. If that is not acceptable, use Gmail. Milestone 5 starts with a short trial on the phone; mail sits behind one interface, so switching costs days, not a redesign.
+**Chosen: Microsoft 365, read-only (Seth, 17 Dec 2026).** The app will only ever ask for the one address. The wider access is the real cost: anyone with the unlocked phone's sign-in could read your other idlefalse mail, including app support mail. Gmail stays the fallback. The address is fixed in one place and a test fails if the app can ask for any other mailbox. Milestone 5 starts with a short trial on the phone; mail sits behind one interface, so switching costs days, not a redesign.
 
 Nothing in the mailbox is changed. The app keeps its own list of what it has read.
 
@@ -101,7 +102,7 @@ No analytics, crash reporting, advertising or other outside service.
 
 ## Builds, versions and testing
 
-- Built in Claude Code on Seth's Mac and installed from Xcode. TestFlight is a convenience only: its builds stop after 90 days.
+- Written in Claude Code. The engine is compiled and tested wherever the work is done; the app is compiled, tested and photographed in a simulator by GitHub Actions on a Mac, or on Seth's Mac. Installed from Xcode. TestFlight is a convenience only: its builds stop after 90 days.
 - Bundle ID `com.idlefalse.paystream`, checked against the old app before first use so it can never open the old data.
 - The version lives in one file. A script stamps version, date and commit into the build, shown in Settings > About.
 - Tests: the packages on the Mac on every change; main paths in the simulator; a numbered list for the real phone (model, alerts, background checks, feel, VoiceOver, largest text).
@@ -123,9 +124,10 @@ No analytics, crash reporting, advertising or other outside service.
 | --- | --- |
 | Instant bill emails through a small server | Mail is behind one interface |
 | Credit card tracking | Accounts have a role |
-| iPad or Mac | The engine has no screens in it |
+| Sync between iPhone and iPad | The app already runs on both; stored records have fixed ids and dated changes |
+| Mac | The engine has no screens in it |
 | Sharing a PDF straight from the bank app | `StatementReader` is its own package |
 
 ## Change log
 
-- 17 Dec 2026: first version, for approval.
+- 17 Dec 2026: first version, approved with notes: Microsoft 365 chosen, iPad added, renewals page added, GitHub Actions used to build the app.

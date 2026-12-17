@@ -4,26 +4,24 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 
 ## Milestones
 
-Proposed 17 Dec 2026, **waiting for Seth's approval**. No dates; Seth sets the pace by saying "continue".
+**Approved by Seth, 17 Dec 2026**, with 1.0.0 moved to after Milestone 5. No dates; Seth sets the pace by saying "continue".
 
 | Milestone | At the end Seth can | Sprints | Version | Status |
 | --- | --- | --- | --- | --- |
-| 0. Plan | Read an approved design, architecture, spec and plan | - | none | In progress |
+| 0. Plan | Read an approved design, architecture, spec and plan | - | none | Approved 17 Dec 2026 |
 | 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Not started |
 | 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 (estimate) | 0.2.0 | Not started |
 | 3. Looking ahead | See the deposit each account needs, try a spending account in What if, and be alerted in time | 4 (estimate) | 0.3.0 | Not started |
-| **1.0.0** | Rely on it daily. Seth says when; the earliest is after Milestone 3 | - | 1.0.0 | - |
-| 4. Statements | Import a bank PDF on the phone and have it confirm the month | 4 (estimate) | 1.1.0 | Not started |
-| 5. Bill emails | Forward a bill and see the forecast update itself | 4 (estimate) | 1.2.0 | Not started |
-| 6. Polish | Widgets, asking Siri what is safe to spend, learned lags and allowance | 3 (estimate) | 1.3.0 | Not started |
-
-If 1.0.0 comes later than Milestone 3, the versions after it shift; the order does not.
+| 4. Statements | Import a bank PDF on the phone and have it confirm the month | 4 (estimate) | 0.4.0 | Not started |
+| 5. Bill emails | Forward a bill and see the forecast update itself | 4 (estimate) | 0.5.0 | Not started |
+| **1.0.0** | Rely on it daily. After Milestone 5 (Seth, 17 Dec 2026) | - | 1.0.0 | - |
+| 6. Polish | Widgets, asking Siri what is safe to spend, learned lags and allowance, a layout made for iPad | 4 (estimate) | 1.1.0 | Not started |
 
 **Changed from the brief's four milestones:** its Milestone 1 is split in three, so the check-in is tried first and real figures arrive with a backup; Funding is new; statements and emails move one place each.
 
 ## Milestone 1: Check-in trial
 
-Everything uses made-up figures. Runs in Claude Code on Seth's Mac.
+Everything uses made-up figures. Seth asked for all three sprints to run without a stop: "Proceed to development, stop after M1."
 
 ### Sprint 1.1: Project setup
 
@@ -63,8 +61,8 @@ Then the gate: full tests, independent review, walkthrough and questions.
 Each gets its sprint plan when reached.
 
 - **2. My real money:** storage; accounts, pay calendar and deposit splits; the Bills tab; posting, skipping and moving; Timeline; encrypted export and import. Options for the Bills list and setup screens come first. *Done when* a full month of made-up bills matches a hand-worked answer, every edit opens in place, and an export restores onto an empty app.
-- **3. Looking ahead:** funding and lead time; What if; all alerts but email and statement ones; a week of daily use. *Done when* the spec's truck example gives $330, March 20 and $180; a what-if changes nothing live; each alert fires once.
-- **4. Statements:** reader, totals check, matching, review, apply. *Done when* a clean, a scanned and an odd-line statement import correctly, an unbalanced one is refused by page, and airplane mode makes no difference.
+- **3. Looking ahead:** funding (recommended and actual amounts, more or less) and lead time; the sign-ins and renewals page; What if; all alerts but email and statement ones; a week of daily use. *Done when* the spec's truck example gives $330, March 20 and $180; a what-if changes nothing live; each alert fires once.
+- **4. Statements:** reader, totals check, matching, testing each check-in against the statement, review, apply. *Done when* a clean, a scanned and an odd-line statement import correctly, an unbalanced one is refused by page, a check-in with pending items lines up and a mistyped one is caught, and airplane mode makes no difference.
 - **5. Bill emails:** a sign-in trial first, then senders, readers, review and background checks. *Done when* a forwarded bill updates the right item with one alert, an unknown sender changes nothing, and a repeat counts once.
 - **6. Polish:** after a full review by discipline.
 
@@ -73,12 +71,12 @@ Each gets its sprint plan when reached.
 | Step | Record | Status |
 | --- | --- | --- |
 | 1. Research | `RESEARCH.md` | Approved 17 Dec 2026 |
-| 1a. Design direction (added, Seth 17 Dec 2026) | [Options](https://claude.ai/artifact/9hjhBHwQBduGhyyPYtnJsY), then the [final design](https://claude.ai/artifact/JE2ceNrCeSPyzehoUkn7UW) | Final waiting on Seth |
+| 1a. Design direction (added, Seth 17 Dec 2026) | [Options](https://claude.ai/artifact/9hjhBHwQBduGhyyPYtnJsY), then the [final design](https://claude.ai/artifact/JE2ceNrCeSPyzehoUkn7UW) | Approved 17 Dec 2026 |
 | 2. Kickoff questions | `DECISIONS.md` | Answered 17 Dec 2026 |
-| 3. Architecture | `ARCHITECTURE.md` | Waiting on Seth |
-| 4. Spec | `SPEC.md` | Waiting on Seth |
-| 5. Milestone plan | this file | Waiting on Seth |
-| 6. What Seth needs to set up | below | Waiting on Seth |
+| 3. Architecture | `ARCHITECTURE.md` | Approved 17 Dec 2026 |
+| 4. Spec | `SPEC.md` | Approved 17 Dec 2026 |
+| 5. Milestone plan | this file | Approved 17 Dec 2026 |
+| 6. What Seth needs to set up | below | Approved 17 Dec 2026 |
 
 Steps 3 to 6 are put to Seth together, at his word ("go ahead and send those docs for approval").
 
@@ -88,11 +86,12 @@ Steps 3 to 6 are put to Seth together, at his word ("go ahead and send those doc
 | --- | --- | --- |
 | Create the GitHub repository | Milestone 0 | Done 17 Dec 2026 |
 | Approve the research | Milestone 0 | Done 17 Dec 2026 |
-| Approve the final design, architecture, spec and this plan | Now | Waiting |
-| Say how long a Workday deposit change takes to reach a paycheck | Before Milestone 3 | Open |
-| Choose Microsoft 365 or Gmail for bills | Before Milestone 5 | Recommendation in `ARCHITECTURE.md` |
-| Clone the repository on the Mac and open it in Claude Code | Sprint 1.1 | Not started |
-| Have Xcode 26 or later, signed in with the developer account | Sprint 1.1 | Not started |
-| Turn on Developer Mode on the iPhone | Sprint 1.1 | Not started |
+| Approve the final design, architecture, spec and this plan | Milestone 0 | Done 17 Dec 2026 |
+| Say how long a Workday deposit change takes to reach a paycheck | Milestone 0 | Done: 14 days, with padding |
+| Choose Microsoft 365 or Gmail for bills | Milestone 0 | Done: Microsoft 365 |
+| Decide how an iPad and iPhone stay in step, if they should | Before Milestone 6 | Open |
+| Clone the repository on the Mac | Milestone 1 gate | Not started |
+| Have Xcode 26 or later, signed in with the developer account | Milestone 1 gate | Not started |
+| Turn on Developer Mode on the iPhone | Milestone 1 gate | Not started |
 | Describe the statement's columns, or redact a page on the Mac | Before Milestone 4 | Not started |
 | Create the bills mailbox and app registration | Before Milestone 5 | Not started |
