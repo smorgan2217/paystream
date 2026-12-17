@@ -1,3 +1,31 @@
 # Testing
 
-No code yet. The build and test commands, real-device checklists and flaky list are added with the first sprint. The brief's "Done when" lists and the framework's section 7 are the starting point.
+## How to run things
+
+| What | Command | Where |
+| --- | --- | --- |
+| Product rules | `scripts/check-rules.sh` (and `--self-test`, which breaks each rule on purpose) | Anywhere |
+| The money math | `swift test --package-path Packages/ForecastEngine` | Mac, or Linux with Swift 6 |
+| Theme contrast | `swift test --package-path Packages/Palette` | Same |
+| The app, in a simulator | `xcodebuild test -project PayStream.xcodeproj -scheme PayStream -destination 'platform=iOS Simulator,name=<a simulator>'` | Mac |
+
+Every push that changes the app also builds it and runs the simulator tests on a GitHub Mac (`.github/workflows/app.yml`), which keeps pictures of the screens for 14 days. Mac builders use the account's included GitHub minutes ten times as fast as ordinary ones, so it runs only when the app changed.
+
+## What each kind proves
+
+- **Engine tests** prove the figures, on made-up accounts. They do not prove that the rules are the right ones.
+- **Simulator tests** prove the screens show those figures, save, undo, and stay readable in each theme. They do not prove how it feels.
+- **Only a real phone** shows feel, taps you can sense, VoiceOver as it is really used, and data kept after installing again.
+
+## Every milestone, on a real phone
+
+1. Install from Xcode. Settings > About shows the version in the report.
+2. Note "First opened" on that page. Install again from Xcode. The time must not change.
+3. Do the walkthrough.
+4. Turn on VoiceOver (triple-click the side button if set up) and do one check-in by ear.
+5. Set the text to the largest size (Settings > Accessibility > Display & Text Size > Larger Text) and do one check-in.
+6. Try each theme, and Match iPhone while switching the phone between light and dark.
+
+## Known flaky tests
+
+None.

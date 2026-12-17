@@ -322,6 +322,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.idlefalse.paystream.uitests;
 				PRODUCT_NAME = PayStreamUITests;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_TARGET_NAME = PayStream;
 			};
 			name = Debug;
@@ -335,6 +336,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.idlefalse.paystream.uitests;
 				PRODUCT_NAME = PayStreamUITests;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
 				TEST_TARGET_NAME = PayStream;
 			};
 			name = Release;

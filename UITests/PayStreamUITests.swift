@@ -2,7 +2,7 @@ import XCTest
 
 /// The main paths, in a simulator. Figures are the made-up ones from the approved design.
 final class PayStreamUITests: XCTestCase {
-    private func launch(theme: String = "light", textSize: String? = nil, fresh: Bool = true) -> XCUIApplication {
+    @MainActor private func launch(theme: String = "light", textSize: String? = nil, fresh: Bool = true) -> XCUIApplication {
         continueAfterFailure = true
         let app = XCUIApplication()
         app.launchArguments = ["-theme", theme, "-matchesPhone", "NO"]
@@ -13,25 +13,25 @@ final class PayStreamUITests: XCTestCase {
         return app
     }
 
-    private func picture(_ name: String, _ app: XCUIApplication) {
+    @MainActor private func picture(_ name: String, _ app: XCUIApplication) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
     }
 
-    private func type(_ text: String, into app: XCUIApplication) {
+    @MainActor private func type(_ text: String, into app: XCUIApplication) {
         let box = app.textFields["balance-box"]
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         box.tap()
         box.typeText(text)
     }
 
-    private func hideKeyboard(_ app: XCUIApplication) {
+    @MainActor private func hideKeyboard(_ app: XCUIApplication) {
         if app.buttons["Done"].exists { app.buttons["Done"].tap() }
     }
 
-    func testCheckInFromStartToUndo() {
+    @MainActor func testCheckInFromStartToUndo() {
         let app = launch()
         XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2437 dollars and 60 cents"))
         XCTAssertTrue(app.otherElements["safe-everyday"].label.contains("493 dollars and 41 cents"))
@@ -57,7 +57,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2437 dollars and 60 cents"))
     }
 
-    func testMoreThanExpectedAsksWhy() {
+    @MainActor func testMoreThanExpectedAsksWhy() {
         let app = launch()
         app.buttons["balance-everyday"].tap()
         type("2500", into: app)
@@ -75,7 +75,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["save-check-in"].isEnabled)
     }
 
-    func testWhatIsSavedIsStillThereNextTime() {
+    @MainActor func testWhatIsSavedIsStillThereNextTime() {
         var app = launch()
         app.buttons["balance-truck"].tap()
         type("150", into: app)
@@ -88,7 +88,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["balance-truck"].label.contains("150 dollars"))
     }
 
-    func testSettings() {
+    @MainActor func testSettings() {
         let app = launch()
         app.buttons["Settings"].firstMatch.tap()
         app.buttons["About"].firstMatch.tap()
@@ -107,7 +107,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sat, Mar 14"].waitForExistence(timeout: 5))
     }
 
-    func testEveryThemeIsAccessible() throws {
+    @MainActor func testEveryThemeIsAccessible() throws {
         for theme in ["light", "dark", "classicDark"] {
             let app = launch(theme: theme)
             picture("today-\(theme)", app)
@@ -120,7 +120,7 @@ final class PayStreamUITests: XCTestCase {
         }
     }
 
-    func testLargestText() throws {
+    @MainActor func testLargestText() throws {
         let app = launch(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
         picture("largest-text-today", app)
         app.buttons["balance-everyday"].tap()
@@ -132,7 +132,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["save-check-in"].exists)
     }
 
-    private func audit(_ app: XCUIApplication, _ place: String) throws {
+    @MainActor private func audit(_ app: XCUIApplication, _ place: String) throws {
         try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait]) { issue in
             // The system's own tab bar is Apple's to answer for.
             let element = issue.element?.debugDescription ?? "?"
