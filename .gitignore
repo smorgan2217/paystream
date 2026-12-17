@@ -1,0 +1,15 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+.build/
+*.xcuserstate
+
+# Never commit real financial data, credentials or statements
+.env*
+*.p8
+*.p12
+*.mobileprovision
+*.pdf
+!**/FakeStatements/*.pdf
+/private/
