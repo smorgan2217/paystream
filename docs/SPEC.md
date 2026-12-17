@@ -39,6 +39,7 @@ Rules:
 
 - **Spending** = last balance, plus or minus what posted, less the new balance. Never itemized. Split by day count when it covers two pay periods.
 - **If it comes out negative,** nothing is saved silently. The app asks whether it was a refund or deposit, or whether something ticked hasn't really posted.
+- A new amount typed for an item counts even if the item is left unticked.
 - A check-in uses up its own day, except on the first day of a period, when it counts as the start.
 - Unticked money out is assumed to come out tomorrow. **Late money in is left out** until confirmed.
 - Between check-ins, an autopay item or direct deposit two or more days past its date is taken as posted, since nobody has said otherwise. A check-in made after its date that leaves it unticked settles it: money out waits for tomorrow, money in is left out.
@@ -65,8 +66,8 @@ With your Saturday start, the brief's "$60 more than the 7-day pace of $140" is 
 | Number | Meaning |
 | --- | --- |
 | Balance now (est.) | Last check-in and everything confirmed or expected since |
-| Safe to spend | Lowest balance before the next paycheck, less the floor, ignoring the rest of the allowance. **Lowered, with the bill named,** if the pay period after would go under the floor |
-| Projected low | Lowest balance in the next 30 days, and its day |
+| Safe to spend | Lowest balance before the next paycheck, less the floor, ignoring the rest of the allowance. Money out that is late or still to clear comes off first, even when the paycheck is due the same day. **Lowered, with the bill named,** if the pay period after would go under the floor |
+| Projected low | Lowest balance in the next 30 days, and its day. Late money out counts as leaving before any money in |
 
 ## 6. Funding (new)
 

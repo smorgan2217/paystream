@@ -40,10 +40,22 @@ public struct Forecast: Sendable {
     public var balanceNow: Cents { days[0].balance }
     public var daysSinceCheckIn: Int { today - lastCheckIn.date }
 
-    /// The lowest end-of-day balance from today through a number of days ahead. The earliest, if it happens twice.
+    /// Money out whose day has come and has not been seen. It could leave at any moment, so it is
+    /// never covered by money that only arrives tomorrow.
+    private var outstanding: Cents {
+        guard days.count > 1 else { return .zero }
+        return days[1].occurrences.filter { $0.placement == .tomorrow && !$0.isMoneyIn }.reduce(.zero) { $0 + $1.amount }
+    }
+
+    /// The lowest balance from today through a number of days ahead: at the end of each day, or tomorrow
+    /// if what is outstanding leaves before anything else moves. The earliest, if it happens twice.
     public func low(within count: Int) -> Low {
         let day = days.prefix(count + 1).min { $0.balance < $1.balance }!
-        return Low(date: day.date, balance: day.balance, floor: account.floor)
+        let low = Low(date: day.date, balance: day.balance, floor: account.floor)
+        guard count > 0, outstanding.isNegative else { return low }
+        let moved = days[1].occurrences.reduce(Cents.zero) { $0 + $1.amount }
+        let first = days[1].balance - moved + outstanding
+        return first < low.balance ? Low(date: days[1].date, balance: first, floor: account.floor) : low
     }
 
     public var safeToSpend: SafeToSpend {
@@ -56,8 +68,10 @@ public struct Forecast: Sendable {
             let end = min(31, days.count)
             return SafeToSpend(amount: days[lowest(0..<end)].withoutAllowance - account.floor, until: nil, heldDownBy: nil)
         }
-        let until = days[next].occurrences.first(where: \.isPaycheck)!.expected
-        let before = days[lowest(0..<next)].withoutAllowance - account.floor
+        // One that is late is expected on a new day; its own date has gone.
+        let due = days[next].occurrences.first(where: \.isPaycheck)!.expected
+        let until = due < today ? days[next].date : due
+        let before = min(days[lowest(0..<next)].withoutAllowance, days[0].withoutAllowance + outstanding) - account.floor
 
         // Money that a bill just after payday needs is not free to spend now.
         let lowAfter = lowest(next..<(payday(after: next) ?? min(next + 14, days.count)))

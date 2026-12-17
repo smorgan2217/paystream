@@ -21,7 +21,7 @@ struct NeedsYou: View {
                     row(entry)
                 }
             }
-            .card(padding: 14)
+            .card()
         }
     }
 
@@ -42,12 +42,12 @@ struct NeedsYou: View {
         .frame(minHeight: 60)
     }
 
-    /// Bills he pays himself in the next week, then anything late.
+    /// Bills he pays himself, from a week before they are due, then anything late.
     private var entries: [Entry] {
         let forecasts = trial.ledger.accounts.compactMap { trial.forecast(for: $0.id) }
         let toPay = forecasts.flatMap { forecast in
-            (forecast.unconfirmed + forecast.days.dropFirst().prefix(7).flatMap(\.occurrences))
-                .filter { !$0.automatic && !$0.isMoneyIn && !$0.paid && $0.posting == nil }
+            (forecast.unconfirmed + forecast.days.prefix(60).flatMap(\.occurrences))
+                .filter { $0.id.due <= trial.today + 7 && !$0.automatic && !$0.isMoneyIn && !$0.paid && $0.posting == nil }
         }
         let late = forecasts.flatMap(\.unconfirmed).filter { $0.state == .overdue }
         var seen = Set<OccurrenceID>()

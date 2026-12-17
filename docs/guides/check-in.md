@@ -10,14 +10,14 @@ A check-in tells PayStream what your bank shows right now. It takes the real bal
 2. Type the **available** balance your bank shows. You can paste it, dollar sign and all. For an overdrawn account, use the plus/minus button above the keyboard.
 3. Look at **Has this come out?** It lists what was due by today.
    - Tick what your bank shows as gone, including pending items. Automatic payments two or more days old start ticked.
-   - Change an amount if the real one was different.
+   - Change an amount if the real one is different. It counts even if you leave the item unticked.
    - On payday, tick your paycheck if it is already in the balance.
 4. Read the result: what you spent, what is left for this pay period, and what will be safe to spend.
 5. Tap **Save check-in**. Undo stays on screen for a few seconds.
 
 ## If it says "More than expected"
 
-There is more money than PayStream can explain, so it won't save until you say why. Either something you ticked has not really posted, so untick it, or there was a refund or deposit, so tap that button.
+There is more money than PayStream can explain, so it won't save until you say why. Either something you ticked has not really posted, so untick it, or there was a refund or deposit, so tap that button. Changing the balance or a tick afterwards asks again.
 
 ## What the numbers mean
 
@@ -31,4 +31,4 @@ An item you leave unticked is expected tomorrow. Money that was due **in** and h
 
 ## Needs you
 
-Bills you pay yourself show up a week ahead. **Paid** means you have sent it. It stays in the forecast until it leaves the account.
+Bills you pay yourself show up a week before they are due. **Paid** means you have sent it. It stays in the forecast until it leaves the account.

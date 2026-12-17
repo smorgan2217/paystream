@@ -26,7 +26,7 @@ check() (
     rule "Money is never a Double or a Float" '\b(Double|Float|CGFloat)\b' $engine
     rule "No remote AI model" 'PrivateCloudCompute|Anthropic|OpenAI|GoogleGenerativeAI|api\.openai|generativelanguage' $all
     rule "Apple's model is used only in OnDeviceModel" 'import FoundationModels' $outside_model
-    rule "No network outside the mail code" 'URLSession|import Network|NWConnection|https?://' $outside_mail
+    rule "No network outside the mail code" 'URLSession|import (Network|WebKit|CFNetwork|SafariServices)|AsyncImage|NWConnection|https?://' $outside_mail
     rule "No CloudKit, analytics or crash reporting" 'import (CloudKit|Firebase|Sentry|Mixpanel|Amplitude)|cloudKitDatabase: *\.(automatic|private)' $all
     }
 
@@ -66,6 +66,7 @@ try "Apple's model in a screen" App/X.swift "import FoundationModels" caught
 try "Apple's model in its own package" Packages/OnDeviceModel/X.swift "import FoundationModels" fine
 try "a web request" Packages/StatementReader/X.swift "URLSession.shared" caught
 try "a web request in the mail code" App/Mail/X.swift "URLSession.shared" fine
+try "a web page" App/X.swift "import WebKit" caught
 try "CloudKit" App/X.swift "import CloudKit" caught
 try "an outside package" Packages/X/Package.swift '.package(url: "x")' caught
 try "a statement" docs/march.pdf "x" caught

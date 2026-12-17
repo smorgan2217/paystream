@@ -40,7 +40,7 @@ extension Ledger {
         var found: [Occurrence] = []
 
         for schedule in schedules where schedule.touches(account) {
-            let history = pastAmounts(of: schedule.id)
+            let history = pastAmounts(of: schedule)
             // A moved date can bring an occurrence in from outside the range, so look a little wider.
             for (due, expected) in schedule.dates(expectedIn: (range.lowerBound - 45)...(range.upperBound + 45)) {
                 for share in schedule.shares(due: due, expected: expected, history: history) where share.account == account {
@@ -75,14 +75,25 @@ extension Ledger {
         return found.sorted { ($0.sortDate, $0.name, $0.id.due) < ($1.sortDate, $1.name, $1.id.due) }
     }
 
-    /// Real amounts of a schedule. A paycheck's are added up across accounts.
-    func pastAmounts(of schedule: ScheduleID) -> [PastAmount] {
-        var totals: [CivilDate: PastAmount] = [:]
-        for (id, note) in notes where id.schedule == schedule {
-            guard let posting = note.posting else { continue }
-            totals[id.due, default: PastAmount(date: posting.date, amount: .zero)].amount += posting.amount
+    /// Real amounts of a schedule. A paycheck's parts are added up, once every account has confirmed its own;
+    /// a transfer is one amount seen from two sides.
+    func pastAmounts(of schedule: Schedule) -> [PastAmount] {
+        var postings: [CivilDate: [AccountID: OccurrenceNote.Posting]] = [:]
+        for (id, note) in notes where id.schedule == schedule.id {
+            if let posting = note.posting { postings[id.due, default: [:]][id.account] = posting }
         }
-        return Array(totals.values)
+        return postings.compactMap { due, parts in
+            switch schedule.money {
+            case .paycheck(let splits):
+                let split = splits.filter { $0.from <= due }.max { $0.from < $1.from }
+                guard let split, split.parts.allSatisfy({ parts[$0.account] != nil }) else { return nil }
+                return PastAmount(date: parts.values.map(\.date).max()!, amount: parts.values.reduce(.zero) { $0 + $1.amount })
+            case .transfer(let from, let to):
+                return (parts[from] ?? parts[to]).map { PastAmount(date: $0.date, amount: $0.amount) }
+            case .bill:
+                return parts.values.max { $0.date < $1.date }.map { PastAmount(date: $0.date, amount: $0.amount) }
+            }
+        }
     }
 }
 

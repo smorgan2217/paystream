@@ -107,11 +107,13 @@ public struct Ledger: Hashable, Codable, Sendable {
 
 extension Ledger {
     /// Confirms that something posted. If a later check-in's balance already had it, it joins that check-in:
-    /// the spending figure is corrected and the bank's balance is left alone.
+    /// the spending figure is corrected and the bank's balance is left alone. A check-in on the same day that
+    /// offered it, and was saved without it, did not have it.
     public mutating func post(_ id: OccurrenceID, on date: CivilDate, amount: Cents) {
         unpost(id)
+        let offered = occurrences(for: id.account, in: (date - 400)...date, today: date).contains { $0.id == id }
         notes[id, default: OccurrenceNote()].posting = .init(date: date, amount: amount)
-        guard let checkIn = checkIns(for: id.account).first(where: { $0.date >= date }),
+        guard let checkIn = checkIns(for: id.account).first(where: { offered ? $0.date > date : $0.date >= date }),
               let index = checkIns.firstIndex(where: { $0.id == checkIn.id }) else { return }
         // Anything before the first check-in is already history.
         checkIns[index].included.insert(id)

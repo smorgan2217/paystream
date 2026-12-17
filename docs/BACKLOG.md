@@ -3,10 +3,16 @@
 ## Waiting on Seth's decision
 
 - How an iPad and iPhone stay in step: an encrypted copy by hand, or sync through iCloud, which changes a product rule (`SPEC.md`, iPad). Before Milestone 6.
+- What to do with something that posts before its date, such as a paycheck a day early (M1-R8). Before Milestone 2. Suggested: a check-in also lists the next three days, unticked.
+- Whether Save belongs on the bar above the keyboard.
 
 ## Before 1.0.0
 
-None yet.
+- Milestone 2: a way to take back Paid after Undo has gone (M1-R14).
+- Milestone 2: a save that fails says so on the screen where it happened (M1-R16).
+- Tests of a remembered theme, Match iPhone and a small iPhone (M1-R15).
+- On an iPad the Today title does not line up with the cards. Milestone 6 at the latest.
+- The build date uses the builder's time zone.
 
 ## Ideas Seth liked
 

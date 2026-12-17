@@ -89,6 +89,23 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["balance-truck"].label.contains("150 dollars"))
     }
 
+    /// Paid is tapped while a check-in is open; saving the check-in must not lose it.
+    @MainActor func testPaidWhileCheckingIn() {
+        let app = launch()
+        app.buttons["balance-everyday"].tap()
+        type("2237.60", into: app)
+        hideKeyboard(app)
+        let paid = app.buttons["Mark Home payment paid"]
+        for _ in 0..<4 where !paid.isHittable { app.swipeUp() }
+        paid.tap()
+        XCTAssertTrue(app.staticTexts["Home payment marked paid"].waitForExistence(timeout: 5))
+        app.buttons["save-check-in"].tap()
+        XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2237 dollars"))
+        XCTAssertFalse(paid.exists)
+        XCTAssertTrue(app.buttons["Mark Small loan paid"].exists)
+    }
+
     @MainActor func testSettings() {
         let app = launch()
         app.buttons["Settings"].firstMatch.tap()

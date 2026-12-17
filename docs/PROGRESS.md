@@ -10,6 +10,7 @@ Sprints 1.1 to 1.3 run together, at Seth's word.
 - **1.2** `ForecastEngine`: money in whole cents, dates without time zones, Federal Reserve holidays, repeats, splits, check-ins, spending by pay period, a year of balances, safe to spend.
 - **1.3** Today and the check-in as designed, with Needs you showing bills he pays himself and anything late. A trial page moves the made-up calendar along.
 - **Found while building:** on the last day of a pay period the forecast would have forgotten the allowance still unspent; now it is taken off the next day. A pasted dollar sign showed twice. Both have tests.
+- **The independent review** found three must-fix problems, all fixed with a failing test first, and fifteen smaller ones, eleven of them fixed (`reviews/M1.md`). One, money that arrives early, is for Seth to decide.
 - **Differences from the plan:** built here and on GitHub's Mac builders rather than on Seth's Mac. The trial is kept in one small file, not SwiftData, which arrives with real accounts in Milestone 2. Needs you leaves out funding and emails until their milestones.
 - **Tests:** see the gate notes in `WALKTHROUGH-M1.md`. The engine's tests were themselves tested by breaking the math in ten places: all ten were caught, one only after a missing test was added.
 - **Not tested:** anything on a real phone or iPad: installing, data kept after installing again, the light taps, VoiceOver by ear, and how it feels.

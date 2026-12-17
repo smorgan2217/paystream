@@ -373,3 +373,152 @@ import ForecastSamples
         #expect(time < .milliseconds(500))
     }
 }
+
+/// The numbers printed in docs/WALKTHROUGH-M1.md.
+@Suite struct WalkthroughTests {
+    @Test func aWeekLaterOnPayday() throws {
+        var first = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        first.balance = usd("2237.60")
+        let book = try #require(first.result(id: "a")).ledger
+
+        let payday = on(2026, 3, 20)
+        var second = CheckInDraft(ledger: book, account: Trial.everyday, today: payday)
+        #expect(second.items.map(\.occurrence.name) == ["Summit Mobile", "Home payment", "City water and trash", "Tunebox", "Paycheck"])
+        #expect(second.items.map(\.ticked) == [true, false, true, true, false])
+        second.balance = usd("2600")
+        for index in second.items.indices { second.items[index].ticked = true }
+        let result = try #require(second.result(id: "b"))
+        #expect(result.spent == usd("93.41"))
+        #expect(result.forecast.spending.spent == usd("293.41") && result.forecast.spending.over == usd("13.41"))
+    }
+
+    @Test func theTruckAccountAsksWhy() throws {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.truck, today: Trial.today)
+        draft.balance = usd("150")
+        #expect(draft.result(id: "a")?.spent == usd("-30"))
+    }
+}
+
+/// Found by the Milestone 1 review. Each failed before its fix.
+@Suite struct ReviewTests {
+    func afterTheFirstCheckIn() throws -> Ledger {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        draft.balance = usd("2237.60")
+        return try #require(draft.result(id: "a")).ledger
+    }
+
+    /// R1. A bill still outstanding comes off before the paycheck counts, however near payday is.
+    @Test func anOutstandingBillIsNotPaidFromAPaycheckStillToCome() throws {
+        let book = try afterTheFirstCheckIn()
+        for day in 13...20 {
+            let forecast = try #require(book.forecast(for: Trial.everyday, today: on(2026, 3, day)))
+            #expect(forecast.safeToSpend.amount == usd("293.41"), "March \(day)")
+            #expect(forecast.low(within: 30).balance <= usd("553.41"), "March \(day)")
+        }
+    }
+
+    @Test func moneyOutDueTomorrowIsNotOutstanding() throws {
+        // Both land tomorrow, neither is late: the paycheck still covers the bill.
+        let book = ledger([pay("500", .once(on(2026, 3, 14))), bill("50", once: on(2026, 3, 14))], allowance: "0")
+        let forecast = try #require(book.forecast(for: main, today: on(2026, 3, 13)))
+        #expect(forecast.low(within: 5).balance == usd("1000"))
+    }
+
+    /// R4.
+    @Test func untilIsNeverInThePast() throws {
+        for ahead in 0..<40 {
+            let today = Trial.today + ahead
+            let safe = try #require(Trial.ledger.forecast(for: Trial.everyday, today: today)).safeToSpend
+            #expect(try #require(safe.until) >= today, "\(today)")
+        }
+    }
+
+    /// R2. What changed while the card was open is kept, and so is what was typed.
+    @Test func anOpenCheckInKeepsChangesMadeMeanwhile() throws {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        draft.balance = usd("2142.60")
+        draft.items[1].ticked = true
+        let home = key("home", on(2026, 3, 1), Trial.everyday)
+        var changed = Trial.ledger
+        changed.notes[home] = OccurrenceNote(paid: true)
+        draft.follow(changed, today: Trial.today)
+        #expect(draft.items.map(\.ticked) == [true, true])
+        let saved = try #require(draft.result(id: "a"))
+        #expect(saved.spent == usd("200"))
+        #expect(saved.ledger.notes[home]?.paid == true)
+    }
+
+    @Test func anOpenCheckInFollowsTheDay() throws {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        draft.balance = usd("2200")
+        draft.follow(Trial.ledger, today: on(2026, 3, 15))
+        #expect(draft.items.map(\.ticked) == [true, true])
+        #expect(draft.result(id: "a")?.ledger.checkIns.last?.date == on(2026, 3, 15))
+    }
+
+    /// R5.
+    @Test func theRefundAnswerGoesWhenTheFiguresChange() {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        draft.balance = usd("2500")
+        draft.extraIsMoneyIn = true
+        draft.balance = usd("2500")
+        #expect(draft.extraIsMoneyIn)
+        draft.balance = usd("25000")
+        #expect(!draft.extraIsMoneyIn && draft.result(id: "a")?.needsAnswer == true)
+        draft.extraIsMoneyIn = true
+        draft.items[0].ticked = false
+        #expect(!draft.extraIsMoneyIn)
+    }
+
+    /// R6. A new amount counts whether or not the item has posted.
+    @Test func aNewAmountOnAnUntickedItemIsKept() throws {
+        var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        draft.balance = usd("2237.60")
+        draft.items[1].amount = usd("105")
+        let result = try #require(draft.result(id: "a"))
+        #expect(result.forecast.safeToSpend.amount == usd("283.41"))
+        let next = CheckInDraft(ledger: result.ledger, account: Trial.everyday, today: Trial.today)
+        #expect(next.items.map(\.amount) == [usd("105")])
+    }
+
+    /// R9.
+    @Test func lastAmountsAreWholeAmounts() throws {
+        var move = bill("move", "10", once: on(2026, 3, 10))
+        move.money = .transfer(from: main, to: "other")
+        move.repeats = .months(every: 1, on: .day(10), from: on(2026, 3, 1))
+        move.amount = .last(estimate: usd("50"))
+        var book = ledger([move], allowance: "0")
+        for account in [main, "other"] { book.notes[key("move", on(2026, 3, 10), account)] = OccurrenceNote(posting: .init(date: on(2026, 3, 10), amount: usd("75"))) }
+        #expect(book.pastAmounts(of: move).map(\.amount) == [usd("75")])
+
+        var salary = ForecastEngineTests.pay("2400", .weeks(every: 2, from: on(2026, 3, 6)))
+        salary.money = .paycheck([DepositSplit(from: on(2026, 1, 1), parts: [.init("other", usd("300")), .init(main, nil)])])
+        book = ledger([salary], allowance: "0")
+        book.notes[key("pay", on(2026, 3, 6))] = OccurrenceNote(posting: .init(date: on(2026, 3, 6), amount: usd("2100")))
+        #expect(book.pastAmounts(of: salary).isEmpty)
+        book.notes[key("pay", on(2026, 3, 6), "other")] = OccurrenceNote(posting: .init(date: on(2026, 3, 6), amount: usd("300")))
+        #expect(book.pastAmounts(of: salary).map(\.amount) == [usd("2400")])
+    }
+
+    /// R10. It was on the list that day and left unticked, so the balance did not have it.
+    @Test func confirmingLaterOnTheDayOfACheckIn() throws {
+        var book = ledger([bill("50", once: on(2026, 3, 12))], allowance: "0")
+        book.checkIns.append(CheckIn(id: "b", account: main, date: on(2026, 3, 13), balance: usd("900")))
+        book.post(key("bill", on(2026, 3, 12)), on: on(2026, 3, 13), amount: usd("50"))
+        let forecast = try #require(book.forecast(for: main, today: on(2026, 3, 13)))
+        #expect(forecast.balanceNow == usd("850") && forecast.spending.spent == usd("100"))
+    }
+
+    /// R12. A check-in has already said it had not posted on its own day.
+    @Test func aLateItemPostsWhenItIsTicked() throws {
+        var first = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
+        first.balance = usd("2400")
+        first.items[0].ticked = false
+        let book = try #require(first.result(id: "a")).ledger
+        var second = CheckInDraft(ledger: book, account: Trial.everyday, today: on(2026, 3, 16))
+        #expect(second.items[0].postsOn == on(2026, 3, 16))
+        second.items[0].ticked = true
+        second.balance = usd("2100")
+        #expect(second.result(id: "b")?.ledger.notes[key("power", on(2026, 3, 10), Trial.everyday)]?.posting?.date == on(2026, 3, 16))
+    }
+}

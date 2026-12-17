@@ -60,6 +60,8 @@ struct CheckInForm: View {
             }
         }
         .onAppear { focus = .balance }
+        .onChange(of: trial.ledger) { follow() }
+        .onChange(of: trial.today) { follow() }
         .sensoryFeedback(.success, trigger: saves)
         .sensoryFeedback(.selection, trigger: draft.items.map(\.ticked))
     }
@@ -153,7 +155,7 @@ struct CheckInForm: View {
 
     private func status(_ item: CheckInDraft.Item) -> String {
         let occurrence = item.occurrence
-        if item.ticked { return "Posted \((occurrence.posting?.date ?? occurrence.expected).short)" }
+        if item.ticked { return "Posted \(item.postsOn.short)" }
         if occurrence.isMoneyIn, occurrence.expected < draft.today { return "Expected \(occurrence.expected.short). Not counted yet" }
         return "Assumed tomorrow"
     }
@@ -173,7 +175,7 @@ struct CheckInForm: View {
                     }
                 }
             } else {
-                Text("Type the balance to see what you’ve spent and what is safe to spend.")
+                Text(draft.balance == nil ? "Type the balance to see what you’ve spent and what is safe to spend." : "Fix the amount outlined above to go on.")
                     .font(.subheadline).foregroundStyle(theme.secondary)
             }
         }
@@ -188,6 +190,9 @@ struct CheckInForm: View {
             line(draft.extraIsMoneyIn && spent == .zero ? "Counted as money in" : "Spent since \(last.date.short)", draft.extraIsMoneyIn && spent == .zero ? result.ledger.checkIns.last?.otherMoneyIn ?? .zero : spent, bold: true)
         } else {
             Text("This is the starting point.").font(.headline)
+        }
+        if draft.extraIsMoneyIn {
+            Button("It wasn’t a refund or deposit") { draft.extraIsMoneyIn = false }.buttonStyle(SmallButtonStyle())
         }
         if spending.allowance > .zero {
             Text(allowanceWords(spending)).font(.subheadline).foregroundStyle(theme.secondary)
@@ -225,6 +230,14 @@ struct CheckInForm: View {
     private func flipSign() {
         let digits = balanceText.filter { $0 != "-" && $0 != "−" }
         balanceText = digits == balanceText ? "-" + digits : digits
+    }
+
+    /// Something else changed while the card was open. Boxes he has not typed in show the new figures.
+    private func follow() {
+        draft.follow(trial.ledger, today: trial.today)
+        for item in draft.items where item.amount != nil && Cents(parsing: amountTexts[item.id] ?? "") != item.amount {
+            amountTexts[item.id] = item.amount?.plain
+        }
     }
 
     private func save(_ result: CheckInDraft.Result?) {
