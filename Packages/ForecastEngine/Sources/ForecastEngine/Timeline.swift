@@ -47,7 +47,10 @@ extension Ledger {
     /// Nil until the account has its first check-in.
     public func timeline(for id: AccountID, today: CivilDate, days count: Int) -> Timeline? {
         guard let forecast = forecast(for: id, today: today, days: max(count, 1)) else { return nil }
-        let start = min(forecast.lastCheckIn.date, today)
+        // From the last check-in, or earlier where something from before it is still expected (tomorrow), so every
+        // move in the curve has its row. Late money in that is left out moves nothing, so it stays on Today.
+        let waiting = forecast.unconfirmed.filter { $0.placement == .tomorrow }.map(\.expected)
+        let start = ([forecast.lastCheckIn.date, today] + waiting).min()!
         let end = today + count
         var rows: [Timeline.Row] = occurrences(for: id, in: start...end, today: today).compactMap { occurrence in
             let date: CivilDate
@@ -72,10 +75,11 @@ extension Ledger {
         return Timeline(forecast: forecast, points: points, low: forecast.low(within: count), rows: rows)
     }
 
-    /// Skips one time of a schedule. Every account it touches skips it: both sides of a move, every part of a paycheck.
+    /// Skips one time of a schedule. Every account it touches skips it: both sides of a move, every part of a paycheck,
+    /// except a side that has already posted, which keeps its posting and its place in a check-in.
     public func skipping(_ id: OccurrenceID) -> Ledger {
         var ledger = self
-        for sibling in siblings(of: id) {
+        for sibling in unsettledSiblings(of: id) {
             ledger.unpost(sibling)
             ledger.notes[sibling, default: OccurrenceNote()].skipped = true
         }
@@ -88,7 +92,7 @@ extension Ledger {
         var ledger = self
         var isTransfer = false
         if let schedule = schedules.first(where: { $0.id == id.schedule }), case .transfer = schedule.money { isTransfer = true }
-        for sibling in siblings(of: id) {
+        for sibling in unsettledSiblings(of: id) {
             ledger.unpost(sibling)
             ledger.notes[sibling, default: OccurrenceNote()].skipped = false
             ledger.notes[sibling, default: OccurrenceNote()].newDate = date
@@ -110,12 +114,19 @@ extension Ledger {
     /// Takes back a skip or a posting, so it is expected again on its date.
     public func restoring(_ id: OccurrenceID) -> Ledger {
         var ledger = self
-        let all = notes[id]?.skipped == true ? siblings(of: id) : [id]
-        for one in all {
-            ledger.unpost(one)
+        guard notes[id]?.skipped == true else {
+            ledger.unpost(id)
+            return ledger
+        }
+        for one in siblings(of: id) where notes[one]?.skipped == true {
             ledger.notes[one]?.skipped = false
         }
         return ledger
+    }
+
+    /// This time in every account it touches, leaving out other sides that have already posted.
+    private func unsettledSiblings(of id: OccurrenceID) -> [OccurrenceID] {
+        siblings(of: id).filter { $0 == id || notes[$0]?.posting == nil }
     }
 
     /// The same time of the same schedule in every account it touches.

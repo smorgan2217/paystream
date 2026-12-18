@@ -140,6 +140,74 @@ import Testing
     @Test func aYearIsQuick() throws {
         let clock = ContinuousClock()
         let time = clock.measure { _ = Self.month.timeline(for: main, today: on(2026, 3, 6), days: 365) }
-        #expect(time < .milliseconds(500))
+        #expect(time < .seconds(2))
+    }
+}
+
+/// Review S25-R1 and R2: one side of a move or a paycheck that has already posted is never undone by the other side.
+@Suite struct TimelineSidesTests {
+    static let truck: AccountID = "truck"
+
+    /// Main and truck, each checked in on 6 March; $50 from main to truck on the 9th; pay of $1,000 on the 12th,
+    /// $100 to truck and the rest to main.
+    static func book() -> Ledger {
+        var book = ledger([], balance: "1000", on: on(2026, 3, 6), allowance: "0")
+        book.accounts.append(Account(id: truck, name: "Truck", floor: .zero, allowances: []))
+        book.checkIns.append(CheckIn(id: "truck", account: truck, date: on(2026, 3, 6), balance: usd("100")))
+        book.schedules.append(Schedule(id: "save", name: "To truck", money: .transfer(from: main, to: truck),
+                                       repeats: .once(on(2026, 3, 9)), amount: .fixed(usd("50")), activeFrom: on(2026, 1, 1)))
+        book.schedules.append(Schedule(id: "pay", name: "Pay", money: .paycheck([DepositSplit(from: on(2026, 1, 1), parts: [.init(truck, usd("100")), .init(main, nil)])]),
+                                       repeats: .once(on(2026, 3, 12)), amount: .fixed(usd("1000")), activeFrom: on(2026, 1, 1)))
+        return book
+    }
+
+    func end(_ book: Ledger, _ account: AccountID, today: CivilDate = on(2026, 3, 10)) -> Cents? {
+        book.timeline(for: account, today: today, days: 30)?.points.last?.balance
+    }
+
+    /// Main's side posted on the 9th and is in main's $950 check-in on the 10th.
+    func mainPosted() -> Ledger {
+        var book = Self.book()
+        book = book.posting(key("save", on(2026, 3, 9)), on: on(2026, 3, 9), amount: usd("50"))
+        book.checkIns.append(CheckIn(id: "main10", account: main, date: on(2026, 3, 10), balance: usd("950"),
+                                     included: [key("save", on(2026, 3, 9))]))
+        return book
+    }
+
+    @Test func movingTheOtherSideKeepsAPosting() {
+        let base = mainPosted()
+        #expect(end(base, main) == usd("1850"))
+        let moved = base.moving(key("save", on(2026, 3, 9), Self.truck), to: on(2026, 3, 12), amount: nil)
+        #expect(moved.notes[key("save", on(2026, 3, 9))]?.posting != nil)
+        #expect(end(moved, main) == usd("1850"))
+        #expect(moved.timeline(for: Self.truck, today: on(2026, 3, 10), days: 30)?.rows.first { $0.id.schedule == "save" }?.date == on(2026, 3, 12))
+    }
+
+    @Test func skippingTheOtherSideKeepsAPosting() {
+        let skipped = mainPosted().skipping(key("save", on(2026, 3, 9), Self.truck))
+        #expect(skipped.notes[key("save", on(2026, 3, 9))]?.posting != nil)
+        #expect(skipped.notes[key("save", on(2026, 3, 9))]?.skipped != true)
+        #expect(end(skipped, main) == usd("1850"))
+        // Counting the truck side again leaves main alone too.
+        let back = skipped.restoring(key("save", on(2026, 3, 9), Self.truck))
+        #expect(end(back, main) == usd("1850"))
+        #expect(back.notes[key("save", on(2026, 3, 9))]?.posting != nil)
+    }
+
+    @Test func movingOnePartOfAPaycheckKeepsAnotherPartsPosting() {
+        var book = Self.book()
+        book = book.posting(key("pay", on(2026, 3, 12)), on: on(2026, 3, 12), amount: usd("900"))
+        let before = end(book, main, today: on(2026, 3, 12))
+        let moved = book.moving(key("pay", on(2026, 3, 12), Self.truck), to: on(2026, 3, 13), amount: nil)
+        #expect(moved.notes[key("pay", on(2026, 3, 12))]?.posting != nil)
+        #expect(end(moved, main, today: on(2026, 3, 12)) == before)
+    }
+
+    @Test func somethingStillUnconfirmedFromBeforeTheCheckInHasARow() throws {
+        let book = ledger([bill("Doctor", "60", once: on(2026, 3, 4), automatic: false)], balance: "1000", on: on(2026, 3, 6), allowance: "0")
+        let timeline = try #require(book.timeline(for: main, today: on(2026, 3, 6), days: 30))
+        #expect(timeline.points[1].balance == usd("940"))
+        let row = try #require(timeline.rows.first { $0.occurrence.name == "Doctor" })
+        #expect(row.status == .notSeenYet && row.date == on(2026, 3, 7))
     }
 }

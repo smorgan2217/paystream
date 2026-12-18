@@ -210,7 +210,9 @@ private struct TimelineRow: View {
         }
         .padding(.bottom, 8)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if !isSettled {
+            // Only something whose day has come posts with a swipe; posting early is done in the open row,
+            // with its real date (review S25-R3).
+            if !isSettled, row.occurrence.expected <= book.today {
                 Button("Posted") { post() }.tint(theme.good)
             }
         }
@@ -291,7 +293,7 @@ private struct TimelineRow: View {
     }
 
     private func post() {
-        let date = min(row.date, book.today)
+        let date = book.today
         let ledger = book.ledger.posting(row.id, on: date, amount: Cents(abs(row.occurrence.amount.value)))
         book.change("\(row.occurrence.name) posted", at: .timeline, to: ledger)
     }
