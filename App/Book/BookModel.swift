@@ -7,7 +7,7 @@ import Foundation
 @Observable
 final class BookModel {
     /// Where something went wrong, so it is said right there.
-    enum Place: Hashable { case checkIn(AccountID), needsYou, sample, setup, bills }
+    enum Place: Hashable { case checkIn(AccountID), needsYou, sample, setup, bills, timeline }
 
     struct Failure: Equatable {
         let place: Place, words: String

@@ -269,6 +269,33 @@ final class PayStreamUITests: XCTestCase {
         picture("bills-calendar", app)
     }
 
+    /// The Timeline: the curve with its low point, a row opened in place, Skip with Undo, and a longer stretch.
+    @MainActor func testTimeline() {
+        let app = launch()
+        app.buttons["Timeline"].firstMatch.tap()
+        let curve = app.descendants(matching: .any)["timeline-curve"]
+        XCTAssertTrue(curve.waitForExistence(timeout: 10))
+        XCTAssertTrue(curve.label.contains("Lowest is"))
+        picture("timeline", app)
+
+        let water = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "timeline-City water and trash")).firstMatch
+        XCTAssertTrue(water.waitForExistence(timeout: 5))
+        water.tap()
+        XCTAssertTrue(app.buttons["timeline-posted"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["timeline-skip"].exists && app.buttons["timeline-move"].exists)
+        picture("timeline-row-open", app)
+        app.buttons["timeline-skip"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(water.label.contains("Skipped"))
+        app.buttons["Undo"].tap()
+        XCTAssertFalse(water.label.contains("Skipped"))
+
+        app.buttons["1 year"].firstMatch.tap()
+        XCTAssertTrue(curve.label.contains("1 year"))
+        app.swipeUp(); app.swipeUp(); app.swipeUp()
+        picture("timeline-year", app)
+    }
+
     @MainActor func testSettings() {
         let app = launch()
         app.buttons["Settings"].firstMatch.tap()

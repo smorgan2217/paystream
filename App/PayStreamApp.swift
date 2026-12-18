@@ -32,9 +32,7 @@ struct MainTabs: View {
     var body: some View {
         TabView(selection: $place) {
             Tab("Today", systemImage: "sun.max", value: .today) { TodayScreen() }
-            Tab("Timeline", systemImage: "chart.xyaxis.line", value: .timeline) {
-                LaterScreen(title: "Timeline", symbol: "chart.xyaxis.line", words: "Your balance day by day, up to a year ahead.", milestone: 2)
-            }
+            Tab("Timeline", systemImage: "chart.xyaxis.line", value: .timeline) { TimelineScreen() }
             Tab("Bills", systemImage: "list.bullet.rectangle.portrait", value: .bills) { BillsScreen() }
             Tab("Inbox", systemImage: "tray", value: .inbox) {
                 LaterScreen(title: "Inbox", symbol: "tray", words: "Bank statements, then bill emails.", milestone: 4)
