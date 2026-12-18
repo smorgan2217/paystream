@@ -220,6 +220,51 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Check in to start Main checking"].waitForExistence(timeout: 5))
     }
 
+    /// Coming up by pay period, a bill edited in its row, a new one added, and the calendar.
+    @MainActor func testBills() {
+        let app = launch()
+        app.buttons["Bills"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["This pay period"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["totals-thisPeriod"].label.contains("$1,644.19 out"))
+        XCTAssertTrue(app.buttons["bill-Home payment"].exists)
+        picture("bills-coming-up", app)
+
+        let water = app.buttons["bill-City water and trash"]
+        water.tap()
+        let name = app.textFields["bill-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText(" pickup")
+        picture("bill-editor", app)
+        hideKeyboard(app)
+        if app.keyboards.count > 0 { app.swipeDown() }
+        let done = app.buttons["editor-done"]
+        for _ in 0..<4 where !done.isHittable { app.swipeUp() }
+        done.tap()
+        XCTAssertTrue(app.buttons["bill-City water and trash pickup"].waitForExistence(timeout: 5))
+
+        app.buttons["add-bill"].tap()
+        let newName = app.textFields["bill-name"]
+        XCTAssertTrue(newName.waitForExistence(timeout: 5))
+        newName.tap()
+        newName.typeText("Gym")
+        let amount = app.textFields["bill-amount"]
+        amount.tap()
+        amount.typeText("40")
+        if app.keyboards.count > 0 { app.swipeDown() }
+        let add = app.buttons["editor-done"]
+        for _ in 0..<4 where !add.isHittable { app.swipeUp() }
+        add.tap()
+        XCTAssertTrue(app.buttons["bill-Gym"].waitForExistence(timeout: 5))
+
+        app.buttons["Calendar"].firstMatch.tap()
+        let tenth = app.buttons["day-3-10"]
+        XCTAssertTrue(tenth.waitForExistence(timeout: 5))
+        tenth.tap()
+        XCTAssertTrue(app.buttons["bill-Prairie Power"].waitForExistence(timeout: 5))
+        picture("bills-calendar", app)
+    }
+
     @MainActor func testSettings() {
         let app = launch()
         app.buttons["Settings"].firstMatch.tap()

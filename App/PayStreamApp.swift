@@ -30,9 +30,7 @@ struct MainTabs: View {
             Tab("Timeline", systemImage: "chart.xyaxis.line", value: .timeline) {
                 LaterScreen(title: "Timeline", symbol: "chart.xyaxis.line", words: "Your balance day by day, up to a year ahead.", milestone: 2)
             }
-            Tab("Bills", systemImage: "list.bullet.rectangle.portrait", value: .bills) {
-                LaterScreen(title: "Bills", symbol: "list.bullet.rectangle.portrait", words: "Your paychecks, bills and deposits.", milestone: 2)
-            }
+            Tab("Bills", systemImage: "list.bullet.rectangle.portrait", value: .bills) { BillsScreen() }
             Tab("Inbox", systemImage: "tray", value: .inbox) {
                 LaterScreen(title: "Inbox", symbol: "tray", words: "Bank statements, then bill emails.", milestone: 4)
             }

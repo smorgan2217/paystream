@@ -7,7 +7,7 @@ import Foundation
 @Observable
 final class BookModel {
     /// Where something went wrong, so it is said right there.
-    enum Place: Hashable { case checkIn(AccountID), needsYou, sample, setup }
+    enum Place: Hashable { case checkIn(AccountID), needsYou, sample, setup, bills }
 
     struct Failure: Equatable {
         let place: Place, words: String
@@ -94,10 +94,10 @@ final class BookModel {
         return true
     }
 
-    func markPaid(_ occurrence: Occurrence, _ paid: Bool = true) {
+    func markPaid(_ occurrence: Occurrence, _ paid: Bool = true, at place: Place = .needsYou) {
         var ledger = ledger
         ledger.notes[occurrence.id, default: OccurrenceNote()].paid = paid
-        change(paid ? "\(occurrence.name) marked paid" : "\(occurrence.name) marked not paid", at: .needsYou, to: ledger)
+        change(paid ? "\(occurrence.name) marked paid" : "\(occurrence.name) marked not paid", at: place, to: ledger)
     }
 
     func undoLast() {

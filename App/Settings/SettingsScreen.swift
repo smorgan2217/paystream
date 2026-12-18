@@ -17,6 +17,7 @@ struct SettingsScreen: View {
             }
             .themedList("Settings")
         }
+        .safeAreaInset(edge: .bottom) { UndoBar() }
     }
 }
 

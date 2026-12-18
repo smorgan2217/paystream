@@ -159,42 +159,56 @@ extension Ledger {
     /// Adds a paycheck (`id` nil) or changes one. `firstDue` is the plain date of the next payday as Seth gives it.
     /// Paydays already in an account, and those before the next unseen one, keep their dates, amounts and split.
     public func savingPaycheck(_ id: ScheduleID?, _ plan: PaycheckPlan, firstDue: CivilDate, today: CivilDate, newID: ScheduleID) -> Ledger {
+        let form = Schedule(
+            id: newID, name: plan.name, money: .paycheck([DepositSplit(from: firstDue, parts: plan.parts)]), repeats: plan.repeats,
+            businessDays: plan.businessDays, amount: .fixed(plan.amount), activeFrom: firstDue
+        )
+        return savingSchedule(id, form, firstDue: firstDue, today: today, newID: newID)
+    }
+
+    /// Adds a schedule (`id` nil) or changes one to `form`. `firstDue` is the plain due date of its next time.
+    /// A new name or grace changes it in place. Any other change counts from the next time no account has seen:
+    /// if it came before then, the old one ends the day before and a new one starts, so the past keeps its dates,
+    /// amounts and accounts. Notes about times that now belong to the new one go with them.
+    public func savingSchedule(_ id: ScheduleID?, _ form: Schedule, firstDue: CivilDate, today: CivilDate, newID: ScheduleID) -> Ledger {
         var ledger = self
-        let firstExpected = plan.businessDays.apply(to: firstDue)
+        let firstExpected = form.businessDays.apply(to: firstDue + form.usualLag)
+        func shaped(_ cut: CivilDate, id: ScheduleID) -> Schedule {
+            var new = form
+            new.id = id
+            new.activeFrom = cut
+            new.activeTo = nil
+            // From-dates for the new one reach well back, so a long lag between due and arrival is still covered.
+            switch form.money {
+            case .paycheck(let splits): new.money = .paycheck([DepositSplit(from: cut - 400, parts: splits.last?.parts ?? [])])
+            case .bill(let homes): new.money = .bill([Home(from: cut - 400, account: homes.last?.account ?? "")])
+            case .transfer: break
+            }
+            return new
+        }
         guard let id, let index = schedules.firstIndex(where: { $0.id == id }) else {
-            ledger.schedules.append(Schedule(
-                id: newID, name: plan.name, money: .paycheck([DepositSplit(from: firstDue - 31, parts: plan.parts)]),
-                repeats: plan.repeats, businessDays: plan.businessDays, amount: .fixed(plan.amount),
-                activeFrom: min(firstExpected, firstDue)
-            ))
+            ledger.schedules.append(shaped(firstExpected, id: newID))
             return ledger
         }
         var old = schedules[index]
         let boundary = nextUnseenPayday(of: id, today: today)
-        let sameMoney = old.amount == .fixed(plan.amount) && old.repeats == plan.repeats && old.businessDays == plan.businessDays
-            && old.split(on: boundary?.due ?? firstDue)?.parts == plan.parts
-        if sameMoney {
-            ledger.schedules[index].name = plan.name
+        if old.sameMoney(as: form, on: boundary?.due ?? firstDue) {
+            ledger.schedules[index].name = form.name
+            ledger.schedules[index].grace = form.grace
             return ledger
         }
-        // The new form starts at whichever is later: the next payday he named, or the next one not yet seen.
-        let cut = max(min(firstExpected, firstDue), boundary?.expected ?? today)
-        var new = old
-        new.name = plan.name; new.amount = .fixed(plan.amount); new.repeats = plan.repeats; new.businessDays = plan.businessDays
-        new.money = .paycheck([DepositSplit(from: cut - 31, parts: plan.parts)])
-        new.activeFrom = cut
-        new.activeTo = nil
+        // The new form starts at whichever is later: the next time he named, or the next one not yet seen.
+        let cut = max(firstExpected, boundary?.expected ?? today)
         if old.activeFrom >= cut || old.dates(expectedIn: old.activeFrom...(cut - 1)).isEmpty {
-            ledger.schedules[index] = new
+            ledger.schedules[index] = shaped(cut, id: id)
             return ledger
         }
+        let new = shaped(cut, id: newID)
         old.activeTo = cut - 1
-        new.id = newID
         ledger.schedules[index] = old
         ledger.schedules.insert(new, at: index + 1)
-        // What was noted about paydays that now belong to the new one (a new amount, a skip) goes with them.
         let moved = Set(new.dates(expectedIn: cut...(cut + 400)).map(\.due))
-        for (key, note) in notes where key.schedule == id && moved.contains(key.due) && key.due >= cut - 10 {
+        for (key, note) in notes where key.schedule == id && moved.contains(key.due) {
             ledger.notes[key] = nil
             ledger.notes[OccurrenceID(schedule: newID, due: key.due, account: key.account)] = note
         }
@@ -202,7 +216,10 @@ extension Ledger {
     }
 
     /// Stops a paycheck from its next unseen payday. One that never came is removed.
-    public func stoppingPaycheck(_ id: ScheduleID, today: CivilDate) -> Ledger {
+    public func stoppingPaycheck(_ id: ScheduleID, today: CivilDate) -> Ledger { stoppingSchedule(id, today: today) }
+
+    /// Stops a schedule from the next time no account has seen. Past times stay; one that never came is removed.
+    public func stoppingSchedule(_ id: ScheduleID, today: CivilDate) -> Ledger {
         guard let index = schedules.firstIndex(where: { $0.id == id }) else { return self }
         var ledger = self
         var schedule = schedules[index]
@@ -224,8 +241,20 @@ extension Ledger {
 }
 
 extension Schedule {
+    /// Does `form` move the same money, in the same accounts, on the same dates, from the time due on `due`?
+    func sameMoney(as form: Schedule, on due: CivilDate) -> Bool {
+        guard repeats == form.repeats, businessDays == form.businessDays, usualLag == form.usualLag,
+              amount == form.amount, automatic == form.automatic else { return false }
+        switch (money, form.money) {
+        case (.paycheck, .paycheck(let splits)): return split(on: due)?.parts == splits.last?.parts
+        case (.bill, .bill(let homes)): return splitAccounts(on: due) == [homes.last?.account].compactMap { $0 }
+        case (.transfer(let a, let b), .transfer(let c, let d)): return a == c && b == d
+        default: return false
+        }
+    }
+
     /// Every account a paycheck's split names for a payday.
-    func splitAccounts(on due: CivilDate) -> [AccountID] {
+    public func splitAccounts(on due: CivilDate) -> [AccountID] {
         switch money {
         case .paycheck: split(on: due)?.parts.map(\.account) ?? []
         case .bill(let homes): homes.filter { $0.from <= due }.max { $0.from < $1.from }.map { [$0.account] } ?? []
