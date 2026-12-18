@@ -28,4 +28,4 @@ Every push that changes the app first runs the engine and theme tests on a Linux
 
 ## Known flaky tests
 
-None.
+- `testLargestText`: a screenshot timed out once on a GitHub Mac (0.1.1) and passed on the rerun.
