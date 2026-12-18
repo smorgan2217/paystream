@@ -23,7 +23,7 @@ Tap any bill, in either view, and it opens right there.
 - **Next due**, and **Leaves the account** a number of days after it's due (the home payment, due the 1st, usually leaves around the 16th). **On a weekend or holiday**: the same day, the day before or the day after. The line underneath says when the next one will leave.
 - **Comes out of** an account, and **Paid by** autopay or you. For a bill you pay, say when it counts as late.
 - For a bill you pay, **Mark paid** sits above the editor; **Not paid** takes it back.
-- **Done** saves. A change counts from the next due date you give, and never touches a time that has already reached your account, that you have marked paid, or whose day has passed.
+- **Done** saves. While you type, it is also on the strip above the keyboard, with the bill's name and its next time, next to a button that puts the keyboard away. A change counts from the next due date you give, and never touches a time that has already reached your account, that you have marked paid, or whose day has passed.
 - **Remove bill** asks first. Its past, and anything already paid or in your account, stays in the forecast and on the calendar.
 - A paycheck's row has **Change it in Accounts and pay**, where paychecks are set up.
 

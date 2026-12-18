@@ -42,6 +42,7 @@ Every push runs the package tests on Linux. The app is built and tested on a Git
 - The version lives in `VERSION`. `scripts/stamp-version.sh` writes it, the date and the commit into each build.
 - Colors come only from `Packages/Palette`, through `@Environment(\.theme)`. Red is only for a balance under its floor, amber needs Seth, green is money in or done.
 - Side-by-side rows use `Flexible`, which stacks them at the largest text sizes.
+- **Every box that brings up the keyboard has the keyboard strip** (Seth, 18 Dec 2026): a screen with boxes calls `keyboardStripHost()`, and each form calls `keyboardStrip(_:save:)` with a short summary and its Done or Save. The strip also has a button to put the keyboard away. A new form is not finished without it.
 - A screen never adds up money. It asks `Ledger.forecast` or `CheckInDraft`. What a check-in shows while typing and what is saved come from the same calculation.
 - To confirm something posted, call `Ledger.post`, never set the posting directly: it puts a late confirmation into the check-in whose balance already had it.
 - Samples in `ForecastSamples` are invented and match the approved design.

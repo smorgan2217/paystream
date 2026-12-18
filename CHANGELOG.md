@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7, 18 Dec 2026
+
+- **Done is always in reach while you type.** In every editor (bills, accounts and paychecks), a strip on the keyboard shows what you're editing, with **Done** and a button to put the keyboard away, the same way a check-in has Save. Swiping down on the page also puts the keyboard away.
+- Figures move to the new day at midnight, and when you come back to PayStream, even if it was left open.
+
 ## 0.1.6, 18 Dec 2026
 
 - The Bills calendar shows the first week of every month (it was missing).

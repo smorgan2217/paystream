@@ -200,7 +200,7 @@ final class PayStreamUITests: XCTestCase {
         allowance.tap()
         allowance.typeText("300")
         picture("account-editor", app)
-        app.buttons["editor-done"].tap()
+        app.buttons["strip-done"].tap()
         XCTAssertTrue(app.buttons["account-Main checking"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["account-Main checking"].label.contains("$300.00 a pay period"))
 
@@ -210,7 +210,7 @@ final class PayStreamUITests: XCTestCase {
         pay.tap()
         pay.typeText("2000")
         picture("paycheck-editor", app)
-        app.buttons["editor-done"].tap()
+        app.buttons["strip-done"].tap()
         XCTAssertTrue(app.buttons["paycheck-Paycheck"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "payday").count, 4)
         picture("accounts-and-pay", app)
@@ -235,13 +235,19 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
         name.typeText(" pickup")
+        // With the number pad up, the editor's own Done is under it; the strip on the keyboard has Done in view
+        // and a button to put the keyboard away (Seth, 18 Dec 2026).
+        let waterAmount = app.textFields["bill-amount"]
+        waterAmount.tap()
+        let stripDone = app.buttons["strip-done"]
+        XCTAssertTrue(stripDone.waitForExistence(timeout: 5))
+        XCTAssertTrue(stripDone.isHittable)
+        XCTAssertTrue(app.buttons["hide-keyboard"].isHittable)
+        XCTAssertTrue(app.descendants(matching: .any)["strip-result"].label.contains("City water and trash pickup"))
         picture("bill-editor", app)
-        hideKeyboard(app)
-        if app.keyboards.count > 0 { app.swipeDown() }
-        let done = app.buttons["editor-done"]
-        for _ in 0..<4 where !done.isHittable { app.swipeUp() }
-        done.tap()
+        stripDone.tap()
         XCTAssertTrue(app.buttons["bill-City water and trash pickup"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["strip-done"].exists)
 
         app.buttons["add-bill"].tap()
         let newName = app.textFields["bill-name"]
@@ -251,10 +257,7 @@ final class PayStreamUITests: XCTestCase {
         let amount = app.textFields["bill-amount"]
         amount.tap()
         amount.typeText("40")
-        if app.keyboards.count > 0 { app.swipeDown() }
-        let add = app.buttons["editor-done"]
-        for _ in 0..<4 where !add.isHittable { app.swipeUp() }
-        add.tap()
+        app.buttons["strip-done"].tap()
         XCTAssertTrue(app.buttons["bill-Gym"].waitForExistence(timeout: 5))
 
         app.buttons["Calendar"].firstMatch.tap()

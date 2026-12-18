@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 18 Dec 2026: the keyboard strip everywhere (Seth)
+
+- "When updating the city water and trash, the 'done' button is hidden by the popup number keypad, and that's the only way to get that keypad to go away. It's not very intuitive either. We should apply the same methodology we did with the previous keyboard input, and make that a global rule for input fields." Every form now has the strip from option B, with its Done and a button to put the keyboard away. A rule in `CLAUDE.md` (conventions) and in the framework, section 12.
+- **Pull to refresh** (Seth asked why there is none): everything is on the phone and every figure is worked out again the moment anything changes, so there is nothing to fetch yet. The one thing that could go stale was the date on a screen left open overnight; that now follows the clock. Pull to refresh is parked for Milestone 4 and 5, where it would look for new statements and bill emails.
+
 ## 18 Dec 2026: Sprint 2.4
 
 - Coming up has a third group, **Later**, with the next time of every bill not in the two pay periods, so a yearly bill can always be found and edited without a third view.

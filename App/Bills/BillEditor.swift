@@ -75,6 +75,14 @@ struct BillEditor: View {
             if let schedule { removal(schedule) }
         }
         .onAppear(perform: load)
+        .keyboardStrip(stripLine, save: save)
+    }
+
+    /// What the strip on the keyboard shows while a box is being typed in.
+    private var stripLine: KeyboardStrip.Line {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let heading = trimmed.isEmpty ? (isTransfer ? "New move between accounts" : "New bill") : trimmed
+        return KeyboardStrip.Line(heading: heading, detail: problem ?? "Next time: \(nextWords)", canSave: problem == nil)
     }
 
     // MARK: Sections

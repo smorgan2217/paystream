@@ -86,6 +86,8 @@ struct AccountsScreen: View {
             .frame(maxWidth: 620)
             .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardStripHost()
         .background(theme.background)
         .navigationTitle("Accounts and pay")
         .animation(.default, value: open)
@@ -229,6 +231,21 @@ struct AccountEditor: View {
         }
         .padding(.vertical, 12)
         .onAppear(perform: load)
+        .keyboardStrip(stripLine, save: { if canSave { save() } })
+    }
+
+    /// What the strip on the keyboard shows while a box is being typed in.
+    private var stripLine: KeyboardStrip.Line {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let detail: String
+        if trimmed.isEmpty {
+            detail = "Give it a name."
+        } else if let floorCents, !spends || Cents(parsing: allowance) != nil {
+            detail = "Keep at least \(floorCents.formatted)" + (spends ? ", everyday spending \(Cents(parsing: allowance)?.formatted ?? "")" : "")
+        } else {
+            detail = "Type the amount."
+        }
+        return KeyboardStrip.Line(heading: trimmed.isEmpty ? "New account" : trimmed, detail: detail, canSave: canSave)
     }
 
     @ViewBuilder private func removal(_ account: Account) -> some View {
@@ -393,6 +410,15 @@ struct PaycheckEditor: View {
         }
         .padding(.vertical, 12)
         .onAppear(perform: load)
+        .keyboardStrip(stripLine, save: save)
+    }
+
+    /// What the strip on the keyboard shows while a box is being typed in.
+    private var stripLine: KeyboardStrip.Line {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let pay = Cents(parsing: amount)
+        let detail = problem ?? pay.map { "\($0.formatted) \(often.words), next \(arrives.withDay)" } ?? "Type the take-home pay."
+        return KeyboardStrip.Line(heading: trimmed.isEmpty ? "Paycheck" : trimmed, detail: detail, canSave: problem == nil && pay != nil)
     }
 
     @ViewBuilder private var stopping: some View {

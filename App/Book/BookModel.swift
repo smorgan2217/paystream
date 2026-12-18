@@ -31,8 +31,17 @@ final class BookModel {
     var ledger: Ledger { book.ledger }
     var isSample: Bool { book.isSample }
     var firstOpened: Date { book.firstOpened }
+    /// The phone's day, kept as a stored value so every screen redraws when it changes (`newDay()`).
+    private var phoneDay = CivilDate.phoneToday
     /// The sample's made-up day, or the phone's.
-    var today: CivilDate { book.sampleDay ?? .phoneToday }
+    var today: CivilDate { book.sampleDay ?? phoneDay }
+
+    /// Called at midnight, when the clock or time zone changes, and when PayStream comes back to the front,
+    /// so a screen left open overnight never shows yesterday's figures.
+    func newDay() {
+        let now = CivilDate.phoneToday
+        if now != phoneDay { phoneDay = now }
+    }
 
     init(folder: URL = .applicationSupportDirectory) {
         file = .standard(in: folder)

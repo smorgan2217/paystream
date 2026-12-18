@@ -2,7 +2,7 @@
 
 *Version 0.1.4.*
 
-Settings > **Accounts and pay** is where PayStream learns your checking accounts and your paycheck. Tap any row and it opens right there to change; **Done** saves, **Cancel** leaves it as it was. A new install shows **Set up accounts and pay** on Today.
+Settings > **Accounts and pay** is where PayStream learns your checking accounts and your paycheck. Tap any row and it opens right there to change; **Done** saves, **Cancel** leaves it as it was. While you type, **Done** is also on the strip above the keyboard, next to a button that puts the keyboard away. A new install shows **Set up accounts and pay** on Today.
 
 ## Accounts
 

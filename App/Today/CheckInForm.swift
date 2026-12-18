@@ -8,7 +8,6 @@ struct CheckInForm: View {
 
     @Environment(BookModel.self) private var book
     @Environment(\.theme) private var theme
-    @Environment(KeyboardStrip.self) private var strip
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var draft: CheckInDraft
     @State private var balanceText = ""
@@ -52,11 +51,9 @@ struct CheckInForm: View {
             }
         }
         .onAppear { focus = .balance }
-        .onChange(of: stripLine(result), initial: true) { _, line in publish(line) }
-        .onDisappear {
-            strip.content = nil
-            book.clearFailure(at: .checkIn(account.id))
-        }
+        .keyboardStrip(stripLine(result), save: { save(draft.result(id: UUID().uuidString)) },
+                       flipSign: { flipSign() }, hide: { focus = nil })
+        .onDisappear { book.clearFailure(at: .checkIn(account.id)) }
         .onChange(of: book.ledger) { follow() }
         .onChange(of: book.today) { follow() }
         .sensoryFeedback(.success, trigger: saves)
@@ -234,12 +231,8 @@ struct CheckInForm: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// What the strip on the keyboard shows. It shows only while the keyboard is up.
-    private struct StripLine: Equatable {
-        var keyboardUp: Bool, typingBalance: Bool, safe: Cents?, detail: String, canSave: Bool
-    }
-
-    private func stripLine(_ result: CheckInDraft.Result?) -> StripLine {
+    /// What the strip on the keyboard shows while the keyboard is up.
+    private func stripLine(_ result: CheckInDraft.Result?) -> KeyboardStrip.Line {
         var detail = "Type the balance to see it."
         if let result {
             if result.needsAnswer {
@@ -250,18 +243,11 @@ struct CheckInForm: View {
                 detail = "This is the starting point."
             }
         }
-        return StripLine(keyboardUp: focus != nil, typingBalance: focus == .balance,
-                         safe: result?.needsAnswer == false ? result?.forecast.safeToSpend.amount : nil,
-                         detail: detail, canSave: result != nil && result?.needsAnswer == false)
-    }
-
-    private func publish(_ line: StripLine) {
-        guard line.keyboardUp else { strip.content = nil; return }
-        strip.content = KeyboardStrip.Content(
-            safe: line.safe, detail: line.detail, canSave: line.canSave,
-            save: { save(draft.result(id: UUID().uuidString)) },
-            flipSign: line.typingBalance ? { flipSign() } : nil,
-            hide: { focus = nil }
+        return KeyboardStrip.Line(
+            heading: "Safe to spend will be", detail: detail,
+            amount: result?.needsAnswer == false ? result?.forecast.safeToSpend.amount : nil,
+            action: "Save check-in", actionID: "strip-save",
+            canSave: result != nil && result?.needsAnswer == false, canFlipSign: focus == .balance
         )
     }
 

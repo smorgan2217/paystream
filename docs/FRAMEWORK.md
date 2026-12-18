@@ -228,6 +228,7 @@ These are defaults for every screen. A project writes its own list of global scr
 
 - Ask whether the on-screen keyboard is up, not whether the device is touch.
 - A bottom bar with a text box rises with the keyboard.
+- While the on-screen keyboard is up, the action that finishes the form and a button to put the keyboard away sit on top of it. A form never depends on putting the keyboard away to reach its save, and a number pad, which has no return key, is never a dead end.
 - A choice that saves itself saves when the choosing is finished, not at each step.
 - Choosers stay open until the person closes them.
 
@@ -417,4 +418,5 @@ None open.
 
 - **Draft 1, 16 Dec 2026.** First draft, from the first project's rules file, records and decisions, and the owner's stated preferences.
 - **17 Dec 2026.** Added the 20-line legal and compliance checklist to Release (section 16), run by the legal and privacy review (section 6); the architecture lists the personal data collected and who receives it (section 3); alt text, button labels, keyboard forms and contrast added to the accessibility rules (section 12). From a checklist the owner supplied.
+- **18 Dec 2026.** Keyboards and input (section 12): the finishing action and a way to put the keyboard away stay on top of the keyboard, for every form. From the owner's feedback on a number pad that hid the form's Done.
 - **17 Dec 2026.** The owner answered the seven open questions: hosting, launch market, pricing, outside AI and trusted records updated; "what differs for games" added as section 20; open questions moved to section 21.

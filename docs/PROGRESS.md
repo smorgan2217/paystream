@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 18 Dec 2026: feedback on Sprint 2.4, v0.1.7
+
+- **Seth:** in a bill, the number pad hid Done, and Done was the only way to put the pad away. Fix: the keyboard strip from Sprint 2.2 is now shared (`App/Shared/KeyboardStrip.swift`). Every screen with boxes hosts it, and the bill, account and paycheck editors fill it with a summary line, Done and Hide keyboard. Accounts and pay also puts the keyboard away on a swipe down, as Today and Bills already did. Made a standing rule in `CLAUDE.md` and the framework.
+- **Found while answering pull to refresh:** "today" was worked out when a screen drew, so a screen left open past midnight kept yesterday's figures until something changed. The phone's day is now kept and moved on at midnight, on a clock change, and when PayStream returns to the front.
+- **Tests:** the simulator tests now type in a bill's amount and tap the strip's Done without putting the keyboard away, and the account and paycheck setup use the strip's Done. Rules script passed. The engine was not changed, so its 109 tests were not rerun.
+- **Not tested:** this session has no Mac, so the app was **not built or run**. Seth's ⌘U in Xcode is the first build of this change.
+
 ## 18 Dec 2026: Sprint 2.4, the Bills tab, v0.1.6
 
 - **Built:** the Bills tab (Seth's picks): Coming up by pay period, with a Later group so every bill can be found, and a month Calendar. Every bill opens in its row with all six amount rules, any number of weeks or months, due date, days until it leaves the account, the weekend and holiday rule, autopay or paid by Seth with grace, and the account; moves between accounts too. Mark paid from a row. A paycheck's row points to Accounts and pay. The Undo bar hides while the keyboard is up.

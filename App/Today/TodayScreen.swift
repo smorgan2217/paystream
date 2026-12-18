@@ -7,7 +7,6 @@ struct TodayScreen: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var checkingIn: AccountID?
-    @State private var strip = KeyboardStrip()
 
     var body: some View {
         NavigationStack {
@@ -41,10 +40,7 @@ struct TodayScreen: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if let content = strip.content { KeyboardStripView(content: content) }
-                }
-                .environment(strip)
+                .keyboardStripHost()
                 .background { theme.background.ignoresSafeArea() }
                 .navigationTitle("Today")
                 .toolbar {

@@ -42,6 +42,7 @@ struct BillsScreen: View {
             }
             .background(theme.background)
             .scrollDismissesKeyboard(.interactively)
+            .keyboardStripHost()
             .navigationTitle("Bills")
             .toolbar {
                 if !book.ledger.accounts.isEmpty {

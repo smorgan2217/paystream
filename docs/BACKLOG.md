@@ -22,6 +22,7 @@
 - Ask again whether a check-in is quick enough as features arrive (Seth, 17 Dec 2026).
 
 - What if: try a change before making it (in the spec, Milestone 3).
+- Pull to refresh on Inbox, to look for new statements and bill emails at once (Milestones 4 and 5; Seth asked about it, 18 Dec 2026).
 
 ## After version 1
 

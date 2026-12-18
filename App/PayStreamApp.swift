@@ -1,10 +1,13 @@
 import BookStore
+import Combine
 import SwiftUI
+import UIKit
 
 @main
 struct PayStreamApp: App {
     @State private var appearance = Appearance()
     @State private var book = BookModel()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
@@ -13,7 +16,9 @@ struct PayStreamApp: App {
             }
             .environment(appearance)
             .environment(book)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in book.newDay() }
         }
+        .onChange(of: phase) { _, now in if now == .active { book.newDay() } }
     }
 }
 
