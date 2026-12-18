@@ -2,13 +2,14 @@
 
 Newest first.
 
-## 17 Dec 2026: Sprint 2.2, storage and Save with the keyboard up, v0.1.2
+## 17 Dec 2026: Sprint 2.2, storage and Save with the keyboard up, v0.1.3
 
 - **Built:** the `BookStore` package keeps everything in one protected, versioned file (Seth chose this over SwiftData). The trial's file from Milestone 1 is read once and becomes the sample. Every change is saved before it shows; a failed save changes nothing and says so where it happened. A damaged file, or one from a later version, is never replaced.
 - **The keyboard strip** (Seth's pick B): safe to spend and Save sit on top of the keyboard, with buttons for below zero and hiding the keyboard. It replaces the bar that had Done.
 - **Needs you:** a bill marked paid stays, saying so, with **Not paid** to take it back, until a check-in sees it leave.
 - **Settings:** the trial page is now **Sample figures**: move the days on, start over, clear everything (asked first, in place), load the sample.
-- **Tests:** engine 73 and store 8 passed here (the store's include a saved copy of the Milestone 1 file and four kinds of damaged file). Simulator results are in the sprint report.
+- **Tests:** engine 73 and store 8 passed here (the store's include a saved copy of the Milestone 1 file and four kinds of damaged file). On GitHub's Mac: the full run of 0.1.2 passed 12 of 15 iPhone tests, the iPad test and both small-iPhone tests. The three failures, rechecked alone after fixing: at the largest text the strip pushed the balance under the top bar (the strip now keeps only its buttons there; 0.1.3); the Match iPhone test switched the simulator to dark and the simulator ignored it (that part moved to the phone checklist); a contrast warning on text in the blurred, faded edge under the top bar (allowed, as the tab bar already was). All passed on the recheck.
+- **Mac time:** three runs, 56 minutes, about $3.47 of the included allowance. The rerun switch (Actions > App > Run workflow, "only") now rechecks single tests.
 - **Not tested:** a real phone, including keeping data across installs.
 
 ## 17 Dec 2026: Sprint 2.1, early items and design options, v0.1.1

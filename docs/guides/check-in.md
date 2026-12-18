@@ -16,7 +16,7 @@ A check-in tells PayStream what your bank shows right now. It takes the real bal
 4. Read the result: what you spent, what is left for this pay period, and what will be safe to spend.
 5. Tap **Save check-in**, either on the strip above the keyboard or at the bottom of the card. Undo stays on screen for a few seconds.
 
-While the keyboard is up, the strip above it shows what will be safe to spend as you type. The keyboard button on the right puts the keyboard away.
+While the keyboard is up, the strip above it shows what will be safe to spend as you type. At the largest text sizes it shows only its buttons, and the figures stay in the card. The keyboard button on the right puts the keyboard away.
 
 ## If it says "More than expected"
 

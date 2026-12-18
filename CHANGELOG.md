@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3, 17 Dec 2026
+
+- At the largest text sizes, the strip on the keyboard keeps only its buttons, so the balance you are typing stays in view.
+
 ## 0.1.2, 17 Dec 2026
 
 - While you type a check-in, a strip on the keyboard shows what will be safe to spend, with Save, so you don't have to put the keyboard away.

@@ -66,7 +66,7 @@ Sprint plan approved by Seth, 17 Dec 2026 ("Approved, continue."), from `proposa
 - [x] Engine tests cover early money in and out, including a paycheck a day early that is counted once.
 - [x] A canvas in all three themes with three options each for Save with the keyboard up, the Bills list, and setting up accounts and pay: [Sprint 2.1 options](https://claude.ai/artifact/Seyp1uAcH4w8kTwHP5TLkn). Waiting for Seth's picks.
 
-### Sprint 2.2: Storage, and Save with the keyboard up: done, 17 Dec 2026 (0.1.2)
+### Sprint 2.2: Storage, and Save with the keyboard up: done, 17 Dec 2026 (0.1.3)
 
 - [x] Figures are kept in one protected, versioned file, out of iCloud backup (storage changed from SwiftData with Seth's approval). The Milestone 1 trial file is brought over as the sample.
 - [x] A file that can't be read, or is from a later version, is never replaced: the app says so and saves nothing. Tested on the store and in the simulator.
