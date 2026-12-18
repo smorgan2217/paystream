@@ -90,7 +90,11 @@ Sprint plan approved by Seth, 17 Dec 2026 ("Approved, continue."), from `proposa
 - [x] A change counts from the next time no account has seen; the past keeps its dates, amounts and accounts (engine tests).
 - [x] Removing a bill asks first, in place, and keeps its history.
 - [x] The Undo bar hides while the keyboard is up.
-### Sprint 2.5: Timeline: not started
+### Sprint 2.5: Timeline: done, 18 Dec 2026 (0.1.8)
+
+- [x] The approved design's Timeline: account buttons (another account below its floor shows a red dot and its low day), 30 days, 3 months, 6 months or a year, the balance curve with the floor and the low point, then day by day with the balance after each day.
+- [x] A row opens in place with its date, amount, Posted, Skip and Move, and a posted or skipped one can be taken back. Swipe right posts what is due; swipe left skips. Each has Undo.
+- [x] A full month of made-up bills matches a hand-worked answer (engine test). *A year scrolling smoothly is on the phone checklist: the simulator run is Seth's ⌘U.*
 ### Sprint 2.6: An encrypted copy: not started
 
 ## Later milestones (outline)

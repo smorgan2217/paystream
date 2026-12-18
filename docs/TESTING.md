@@ -25,6 +25,8 @@ Every push runs the engine, theme and store tests on a Linux builder. The app is
 4. Turn on VoiceOver (triple-click the side button if set up) and do one check-in by ear.
 5. Set the text to the largest size (Settings > Accessibility > Display & Text Size > Larger Text) and do one check-in.
 6. Try each theme, and Match iPhone while switching the phone between light and dark.
+7. Timeline: choose 1 year and scroll to the end; it should stay smooth. Swipe right on something due and left on something ahead, then Undo each (0.1.8).
+8. In every editor (a bill's amount, an account, a paycheck, a Timeline row), tap an amount box: Done or Posted and the keyboard button sit on top of the number pad (0.1.7).
 
 ## Known flaky tests
 

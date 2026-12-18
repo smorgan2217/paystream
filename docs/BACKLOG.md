@@ -11,6 +11,9 @@
 - Pay twice a month (on two set days).
 - A list of removed bills, to look back at (review S24-N3).
 - A paycheck whose parts reach different accounts on different days shows in two places (review S24-N4).
+- The keyboard strip's Save is refreshed only when its line changes; make a missing host fail softly (review S25-R6).
+- A failed Undo on the Timeline or Bills is reported on Today (review S25-R7).
+- The Timeline's account buttons work out each account's forecast on every redraw; measure on the phone (review S25-R9).
 - Changing the pay period's start day can make the current period use the previous allowance (review S23-R7).
 
 - On an iPad the Today title does not line up with the cards. Milestone 6 at the latest.

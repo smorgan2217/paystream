@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.5, the Timeline, v0.1.8
+
+- **Built:** the Timeline tab from the approved design: account buttons, 30 days to a year, the balance curve (Swift Charts) with the floor dashed and the low point marked, then day by day. A row opens in place with Actual date, Actual amount, Posted, Skip and Move; a posted or skipped one can be counted again. Swipe right posts what is due; swipe left skips. Undo for each.
+- **Engine:** `Ledger.timeline` (rows with status and the end-of-day balance, curve points, low), `skipping`, `moving`, `posting` and `restoring`.
+- **Light review** (`reviews/S2.5.md`): one must-fix: skipping or moving one side of a move or split paycheck undid the other side's posting, counting it twice. Fixed test first, with two should-fix items.
+- **Tests:** engine 121 passed on Linux (Swift 6.1), including a full month of made-up bills against balances worked by hand, and the review's cases. Rules script passed. A new simulator test opens the Timeline, opens a row, skips it and undoes it.
+- **Not tested:** this session has no Mac, so the app (0.1.7 and 0.1.8) has **not been built or run**, and no GitHub Mac run was started. Seth's ⌘U is the first build; smooth scrolling over a year and swiping are on the phone checklist.
+
 ## 18 Dec 2026: feedback on Sprint 2.4, v0.1.7
 
 - **Seth:** in a bill, the number pad hid Done, and Done was the only way to put the pad away. Fix: the keyboard strip from Sprint 2.2 is now shared (`App/Shared/KeyboardStrip.swift`). Every screen with boxes hosts it, and the bill, account and paycheck editors fill it with a summary line, Done and Hide keyboard. Accounts and pay also puts the keyboard away on a swipe down, as Today and Bills already did. Made a standing rule in `CLAUDE.md` and the framework.

@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.5
+
+- The Timeline is built from the approved final design (Timeline from direction B), so no new canvas was made.
+- **Swipe right posts only what is due** (today or earlier). Posting something early is done by opening its row, which asks for the real date (review S25-R3). The design said only "swipe right posts".
+- Skip and Move apply to every account a time touches (both sides of a move, every part of a paycheck), except a side that has already posted. Posted is for one account at a time, since each account sees its own.
+- Move keeps the time's own due date, so the Bills tab and later changes to the bill still know which time it is.
+
 ## 18 Dec 2026: the keyboard strip everywhere (Seth)
 
 - "When updating the city water and trash, the 'done' button is hidden by the popup number keypad, and that's the only way to get that keypad to go away. It's not very intuitive either. We should apply the same methodology we did with the previous keyboard input, and make that a global rule for input fields." Every form now has the strip from option B, with its Done and a button to put the keyboard away. A rule in `CLAUDE.md` (conventions) and in the framework, section 12.

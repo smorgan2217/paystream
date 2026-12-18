@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8, 18 Dec 2026
+
+- **Timeline tab.** Pick an account and a stretch (30 days to a year) to see its balance as a curve, with your floor and the lowest point, then every day something comes in or goes out, with the balance after it.
+- Tap a row to mark it **Posted** with the real date and amount, **Skip** it, or **Move** it to another day. Swipe right on something due to post it, and left to skip it. Each one can be undone, and a posted or skipped one can be taken back.
+- Skipping or moving a move between accounts does both sides, but never undoes a side your bank has already shown.
+
 ## 0.1.7, 18 Dec 2026
 
 - **Done is always in reach while you type.** In every editor (bills, accounts and paychecks), a strip on the keyboard shows what you're editing, with **Done** and a button to put the keyboard away, the same way a check-in has Save. Swiping down on the page also puts the keyboard away.
