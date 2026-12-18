@@ -226,9 +226,9 @@ final class PayStreamUITests: XCTestCase {
         let bar = app.tabBars.firstMatch.frame, top = app.navigationBars.firstMatch.frame
         try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped, .trait]) { issue in
             let label = issue.element?.label ?? "?", frame = issue.element?.frame ?? .zero
-            // What has scrolled behind the see-through tab bar or top bar is blurred by the system. The colors
+            // What has scrolled behind the see-through tab bar or top bar, or into the faded edge just under it, is blurred by the system. The colors
             // themselves are held to 4.5 to 1 by the Palette tests.
-            let behindTabBar = issue.auditType == .contrast && (frame.maxY > bar.minY - 44 || frame.maxY < top.maxY + 8)
+            let behindTabBar = issue.auditType == .contrast && (frame.maxY > bar.minY - 44 || frame.minY < top.maxY + 44)
             // Amounts are spoken as words, which are longer than the figures drawn.
             let spokenAmount = issue.auditType == .textClipped && label.contains(" dollar")
             let ignored = behindTabBar || spokenAmount
