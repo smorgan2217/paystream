@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 18 Dec 2026: App icon (Seth)
+
+- Five icon ideas went on a canvas. Seth leaned toward the forecast line, then said the smooth curve "looks like a worm", liked it with no floor line, and asked for four new shapes before working on color.
+- Of the four chart shapes he picked **F2, the area chart**. Of four color schemes he picked **F2b, PayStream blue**, and asked for the Dark version to be "just slightly lightened up so you can see the app icon outline". After seeing all six iOS styles: "Looks great."
+- The art and colors are in `design/app-icon/`. It goes into the app in a later build.
+
 ## 18 Dec 2026: Sprint 2.5
 
 - The Timeline is built from the approved final design (Timeline from direction B), so no new canvas was made.
