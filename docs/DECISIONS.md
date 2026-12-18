@@ -8,6 +8,9 @@ Newest first.
 - **Bills list:** "I really like them all. But lean more towards B. Coming up by pay period. But I'd also like there to be a calendar view like in C. Perhaps 2 different views...." Bills gets two views, Coming up and Calendar, in Sprint 2.4.
 - **Accounts and pay:** "I think I prefer A on this one...." A settings list, in Sprint 2.3.
 - **GitHub's Mac builders:** Seth had not known they were in use ("I was never made aware of this until now"). Automatic Mac runs are paused until he decides how the app is tested; the money math still runs on Linux with each push.
+- **Storage (Seth, 17 Dec 2026):** asked whether to keep SwiftData as approved or use one protected, versioned file per store, he chose "Versioned file (Recommended)". `ARCHITECTURE.md` changed to match.
+- **A new install starts with the sample** until accounts can be added in Sprint 2.3, so the app is never empty and useless in between. Settings > Sample figures can clear it.
+- **Testing on GitHub's Macs (Seth, 17 Dec 2026):** "I think we're okay to keep doing what you've been doing... if we hit a limit I can upgrade my plan... Although I would try to be as efficient with those runs as possible." So: the money math runs on every push (Linux); the agent starts one Mac run by hand at the end of each sprint, and again only to check a fix. Usage on 17 Dec: 143 Mac minutes, $8.87 gross, $0.00 billed.
 
 ## 17 Dec 2026: Milestone 1 approved, with answers to the gate questions (Seth)
 

@@ -12,7 +12,7 @@ One native iPhone app, no server, no account. All the money math sits in one tes
 | --- | --- | --- |
 | Language and screens | Swift 6, SwiftUI, Swift Charts | Native feel, and the only way to reach Apple's on-device model |
 | Runs on | iOS and iPadOS 26.0 and later | The on-device model and table reading start there |
-| Storage | SwiftData, two separate stores | Built in; two stores let statements have stronger protection |
+| Storage | Two protected, versioned files (`BookStore` package) | Changed from SwiftData on 17 Dec 2026, with Seth's approval: the figures are small, the engine's model needs no database copy, and the saving code is tested on every push |
 | Money math | `ForecastEngine`, a local package | One source for every balance; tested on its own in seconds |
 | Statement reading | PDFKit, then Vision, then Apple's on-device model | Yours have selectable text, so PDFKit should do nearly all of it |
 | Bill email | Microsoft Graph over Apple's own networking | See "Bill inbox" |
@@ -24,6 +24,7 @@ One native iPhone app, no server, no account. All the money math sits in one tes
 | Piece | Holds | May not touch |
 | --- | --- | --- |
 | `ForecastEngine` (package) | Dates, holidays, repeating rules, forecast, check-ins, safe to spend, funding | Screens, storage, network |
+| `BookStore` (package) | Reading and writing the forecast store, its versions and their upgrades | Screens, network |
 | `StatementReader` (package) | PDF text to checked lines, matching | Network |
 | `BillReader` (package) | Email text to amount and dates | Network; it is handed text |
 | `OnDeviceModel` (package) | The only file that may use Apple's model | Any remote model |
@@ -60,13 +61,15 @@ From-dates are what make the accounts flexible: adding a spending account, movin
 
 | Store | Holds | Protection |
 | --- | --- | --- |
-| Forecast | Everything except statement lines | Encrypted; readable after the first unlock following a restart, so alerts and email checks work |
-| Statements | Statement lines | Complete: unreadable while the phone is locked |
+| Forecast | `Book/book.json`: everything except statement lines (Sprint 2.2) | Encrypted; readable after the first unlock following a restart, so alerts and email checks work |
+| Statements | Statement lines (Milestone 4) | Complete: unreadable while the phone is locked |
 
 - The two link by id. Deleting statement detail keeps the totals.
 - Both stay out of iCloud backup unless switched on. There is no CloudKit sync.
 - Encrypted export and import arrive in Milestone 2, the first that holds real figures: one file, locked with a passphrase only Seth knows. If it is forgotten, the file can't be opened.
-- Storage changes are numbered and tested against a saved copy of the older version.
+- Storage changes are numbered and tested against a saved copy of the older version. Version 0 is the Milestone 1 trial file, version 1 is Sprint 2.2's.
+- A file is written whole, at once, so a crash leaves the old one. Every change is saved before it shows on screen; if the save fails, nothing changes and the screen where it happened says so.
+- A file that can't be read, or comes from a later version, is never replaced. The app shows what is wrong and saves nothing until it is sorted out.
 - The mail sign-in is kept in the Keychain on this device only.
 
 ## Bill inbox: Microsoft 365 is now the better choice

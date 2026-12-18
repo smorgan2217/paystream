@@ -7,15 +7,15 @@ struct AccountCard: View {
     let isOpen: Bool
     let open: (Bool) -> Void
 
-    @Environment(TrialModel.self) private var trial
+    @Environment(BookModel.self) private var book
     @Environment(\.theme) private var theme
     @ScaledMetric(relativeTo: .largeTitle) private var balanceSize = 38
 
     var body: some View {
         Group {
             if isOpen {
-                CheckInForm(account: account, draft: trial.draft(for: account.id)) { open(false) }
-            } else if let forecast = trial.forecast(for: account.id) {
+                CheckInForm(account: account, draft: book.draft(for: account.id)) { open(false) }
+            } else if let forecast = book.forecast(for: account.id) {
                 summary(forecast)
             } else {
                 Button("Check in to start \(account.name)") { open(true) }.buttonStyle(MainButtonStyle())

@@ -6,9 +6,6 @@
 
 ## Before 1.0.0
 
-- Milestone 2: a way to take back Paid after Undo has gone (M1-R14).
-- Milestone 2: a save that fails says so on the screen where it happened (M1-R16).
-- Tests of a remembered theme, Match iPhone and a small iPhone (M1-R15).
 - On an iPad the Today title does not line up with the cards. Milestone 6 at the latest.
 - The build date uses the builder's time zone.
 
@@ -30,6 +27,11 @@
 - A trial file that cannot be read is replaced by a fresh one. Fine for made-up data; Milestone 2's storage must never do this.
 
 ## Closed
+
+- Taking back Paid after Undo has gone (M1-R14): Not paid under Needs you. 0.1.2.
+- A failed save says so where it happened (M1-R16). 0.1.2.
+- Tests of a remembered theme, Match iPhone and a small iPhone (M1-R15). 0.1.2.
+- SwiftData storage: replaced by a versioned file, Seth's choice. 0.1.2.
 
 - Money that posts before its date (M1-R8): a check-in will also list the next three days, unticked. Seth, 17 Dec 2026, at 0.1.0. Sprint 2.1.
 - Save with the keyboard up: keep it reachable. Seth, 17 Dec 2026, at 0.1.0. Options in Sprint 2.1, built in 2.2.

@@ -31,6 +31,7 @@ Swift 6, SwiftUI, iOS and iPadOS 26.0 and later; SwiftData, Swift Charts, Founda
 | `scripts/check-rules.sh` | The product rules a script can see. Run it before every commit |
 | `swift test --package-path Packages/ForecastEngine` | The money math (Mac, or Linux with Swift 6) |
 | `swift test --package-path Packages/Palette` | Theme contrast |
+| `swift test --package-path Packages/BookStore` | Saving and opening the figures |
 | `open PayStream.xcodeproj` | The app, on a Mac |
 
 Pushing a change to the app also builds and tests it on a GitHub Mac (`docs/TESTING.md`). Those minutes come out of the account's monthly allowance at ten times the rate, so test locally first and push once.

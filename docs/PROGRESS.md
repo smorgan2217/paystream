@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 17 Dec 2026: Sprint 2.2, storage and Save with the keyboard up, v0.1.2
+
+- **Built:** the `BookStore` package keeps everything in one protected, versioned file (Seth chose this over SwiftData). The trial's file from Milestone 1 is read once and becomes the sample. Every change is saved before it shows; a failed save changes nothing and says so where it happened. A damaged file, or one from a later version, is never replaced.
+- **The keyboard strip** (Seth's pick B): safe to spend and Save sit on top of the keyboard, with buttons for below zero and hiding the keyboard. It replaces the bar that had Done.
+- **Needs you:** a bill marked paid stays, saying so, with **Not paid** to take it back, until a check-in sees it leave.
+- **Settings:** the trial page is now **Sample figures**: move the days on, start over, clear everything (asked first, in place), load the sample.
+- **Tests:** engine 73 and store 8 passed here (the store's include a saved copy of the Milestone 1 file and four kinds of damaged file). Simulator results are in the sprint report.
+- **Not tested:** a real phone, including keeping data across installs.
+
 ## 17 Dec 2026: Sprint 2.1, early items and design options, v0.1.1
 
 - **Built:** a check-in also lists what is due in the next three days, unticked, under "Arrived early?". Ticking one counts it as posted today, so an early paycheck is counted once and never taken for a deposit.

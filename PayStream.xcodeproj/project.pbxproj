@@ -10,6 +10,7 @@
 		504159535400000000000001 /* ForecastEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000002 /* ForecastEngine */; };
 		504159535400000000000003 /* ForecastSamples in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000004 /* ForecastSamples */; };
 		504159535400000000000005 /* Palette in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000006 /* Palette */; };
+		504159535400000000000040 /* BookStore in Frameworks */ = {isa = PBXBuildFile; productRef = 504159535400000000000041 /* BookStore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +43,7 @@
 				504159535400000000000001 /* ForecastEngine in Frameworks */,
 				504159535400000000000003 /* ForecastSamples in Frameworks */,
 				504159535400000000000005 /* Palette in Frameworks */,
+				504159535400000000000040 /* BookStore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +101,7 @@
 				504159535400000000000002 /* ForecastEngine */,
 				504159535400000000000004 /* ForecastSamples */,
 				504159535400000000000006 /* Palette */,
+				504159535400000000000041 /* BookStore */,
 			);
 			productName = PayStream;
 			productReference = 50415953540000000000000A /* PayStream.app */;
@@ -156,6 +159,7 @@
 			packageReferences = (
 				50415953540000000000001E /* XCLocalSwiftPackageReference "Packages/ForecastEngine" */,
 				50415953540000000000001F /* XCLocalSwiftPackageReference "Packages/Palette" */,
+				504159535400000000000042 /* XCLocalSwiftPackageReference "Packages/BookStore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 504159535400000000000013 /* Products */;
@@ -382,6 +386,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Palette;
 		};
+		504159535400000000000042 /* XCLocalSwiftPackageReference "Packages/BookStore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/BookStore;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -396,6 +404,10 @@
 		504159535400000000000006 /* Palette */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Palette;
+		};
+		504159535400000000000041 /* BookStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BookStore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

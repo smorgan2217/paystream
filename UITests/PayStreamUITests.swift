@@ -2,14 +2,16 @@ import XCTest
 
 /// The main paths, in a simulator. Figures are the made-up ones from the approved design.
 final class PayStreamUITests: XCTestCase {
-    @MainActor private func launch(theme: String = "light", textSize: String? = nil, fresh: Bool = true) -> XCUIApplication {
+    /// `theme` nil leaves the theme to what the app remembers. `extra` adds launch arguments such as `-failSaves`.
+    @MainActor private func launch(theme: String? = "light", textSize: String? = nil, fresh: Bool = true, extra: [String] = [], waitForAccounts: Bool = true) -> XCUIApplication {
         continueAfterFailure = true
         let app = XCUIApplication()
-        app.launchArguments = ["-theme", theme, "-matchesPhone", "NO"]
+        if let theme { app.launchArguments = ["-theme", theme, "-matchesPhone", "NO"] }
         if fresh { app.launchArguments.append("-startFresh") }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
+        app.launchArguments += extra
         app.launch()
-        XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 20))
+        if waitForAccounts { XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 20)) }
         return app
     }
 
@@ -28,7 +30,7 @@ final class PayStreamUITests: XCTestCase {
     }
 
     @MainActor private func hideKeyboard(_ app: XCUIApplication) {
-        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+        if app.buttons["hide-keyboard"].exists { app.buttons["hide-keyboard"].tap() }
     }
 
     @MainActor func testCheckInFromStartToUndo() {
@@ -44,8 +46,12 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tick-home"].label.contains("Due Mar 16"))
         type("$2,237.60", into: app)
         XCTAssertEqual(app.textFields["balance-box"].value as? String, "$2,237.60")
+        // The strip on the keyboard (option B) shows the result and can save without putting the keyboard away.
+        XCTAssertTrue(app.buttons["strip-save"].isEnabled)
+        XCTAssertTrue(app.descendants(matching: .any)["strip-result"].label.contains("293 dollars and 41 cents"))
         picture("check-in-keyboard", app)
         hideKeyboard(app)
+        XCTAssertFalse(app.buttons["strip-save"].exists)
         XCTAssertTrue(app.staticTexts["Spent since Mar 6, 200 dollars"].exists)
         XCTAssertTrue(app.staticTexts["$80.00 left through Mar 20, about $11.43 a day. $60.00 ahead of pace."].exists)
         XCTAssertTrue(app.staticTexts["Safe to spend will be, 293 dollars and 41 cents"].exists)
@@ -106,6 +112,71 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2237 dollars"))
         XCTAssertFalse(paid.exists)
         XCTAssertTrue(app.buttons["Mark Small loan paid"].exists)
+        // Marked paid stays listed, and can be taken back after Undo has gone.
+        let notPaid = app.buttons["Mark Home payment not paid"]
+        for _ in 0..<4 where !notPaid.isHittable { app.swipeUp() }
+        sleep(9)
+        XCTAssertFalse(app.buttons["Undo"].exists)
+        notPaid.tap()
+        XCTAssertTrue(paid.waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testSaveWithTheKeyboardUp() {
+        let app = launch()
+        app.buttons["balance-everyday"].tap()
+        XCTAssertFalse(app.buttons["strip-save"].isEnabled)
+        type("2237.60", into: app)
+        app.buttons["strip-save"].tap()
+        XCTAssertTrue(app.buttons["balance-everyday"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["balance-everyday"].label.contains("2237 dollars and 60 cents"))
+        XCTAssertFalse(app.buttons["strip-save"].exists)
+    }
+
+    @MainActor func testAFailedSaveIsSaidWhereItHappened() {
+        let app = launch(extra: ["-failSaves"])
+        app.buttons["balance-everyday"].tap()
+        type("2237.60", into: app)
+        app.buttons["strip-save"].tap()
+        XCTAssertTrue(app.staticTexts["save-failed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["balance-box"].exists)
+        picture("save-failed", app)
+    }
+
+    @MainActor func testADamagedFileIsLeftAlone() {
+        let app = launch(extra: ["-damagedStore"], waitForAccounts: false)
+        XCTAssertTrue(app.staticTexts["PayStream couldn’t read what it keeps on this phone."].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["balance-everyday"].exists)
+        picture("cannot-open", app)
+        app.terminate()
+        // Opening again finds it still there and still unread: nothing replaced it.
+        let again = launch(fresh: false, waitForAccounts: false)
+        XCTAssertTrue(again.staticTexts["PayStream couldn’t read what it keeps on this phone."].waitForExistence(timeout: 20))
+    }
+
+    @MainActor func testTheThemeIsRemembered() {
+        var app = launch(theme: nil)
+        app.buttons["Settings"].firstMatch.tap()
+        app.buttons["Appearance"].firstMatch.tap()
+        app.buttons["theme-dark"].tap()
+        app.terminate()
+        app = launch(theme: nil, fresh: false)
+        app.buttons["Settings"].firstMatch.tap()
+        app.buttons["Appearance"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["theme-dark"].isSelected)
+        XCTAssertTrue(app.staticTexts["showing-theme"].label.contains("Dark"))
+    }
+
+    @MainActor func testMatchIPhone() {
+        XCUIDevice.shared.appearance = .light
+        let app = launch(theme: nil, extra: ["-matchesPhone", "YES", "-lastDarkTheme", "classicDark"])
+        app.buttons["Settings"].firstMatch.tap()
+        app.buttons["Appearance"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["showing-theme"].label.contains("Light"))
+        XCUIDevice.shared.appearance = .dark
+        let classic = NSPredicate(format: "label CONTAINS %@", "Classic Dark")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: classic, object: app.staticTexts["showing-theme"])], timeout: 5), .completed)
+        picture("match-iphone-dark", app)
+        XCUIDevice.shared.appearance = .light
     }
 
     @MainActor func testSettings() {
@@ -122,7 +193,7 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.buttons["theme-classicDark"].isSelected)
         picture("appearance", app)
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["Check-in trial"].firstMatch.tap()
+        app.buttons["Sample figures"].firstMatch.tap()
         app.buttons["Go to the next day"].tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Sat, Mar 14", "Sat, Mar 14")).firstMatch.waitForExistence(timeout: 5))
         picture("trial", app)

@@ -6,8 +6,9 @@ struct CheckInForm: View {
     let account: Account
     let close: () -> Void
 
-    @Environment(TrialModel.self) private var trial
+    @Environment(BookModel.self) private var book
     @Environment(\.theme) private var theme
+    @Environment(KeyboardStrip.self) private var strip
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var draft: CheckInDraft
     @State private var balanceText = ""
@@ -45,19 +46,19 @@ struct CheckInForm: View {
                 .buttonStyle(MainButtonStyle())
                 .disabled(result == nil || result?.needsAnswer == true)
                 .accessibilityIdentifier("save-check-in")
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if focus == .balance {
-                    Button("Below zero", systemImage: "plus.forwardslash.minus") { flipSign() }
-                }
-                Spacer()
-                Button("Done") { focus = nil }
+
+            if book.failure?.place == .checkIn(account.id), let words = book.failure?.words {
+                Text(words).font(.subheadline).foregroundStyle(theme.attention).accessibilityIdentifier("save-failed")
             }
         }
         .onAppear { focus = .balance }
-        .onChange(of: trial.ledger) { follow() }
-        .onChange(of: trial.today) { follow() }
+        .onChange(of: stripLine(result), initial: true) { _, line in publish(line) }
+        .onDisappear {
+            strip.content = nil
+            book.clearFailure(at: .checkIn(account.id))
+        }
+        .onChange(of: book.ledger) { follow() }
+        .onChange(of: book.today) { follow() }
         .sensoryFeedback(.success, trigger: saves)
         .sensoryFeedback(.selection, trigger: draft.items.map(\.ticked))
     }
@@ -192,7 +193,7 @@ struct CheckInForm: View {
 
     @ViewBuilder private func spending(_ result: CheckInDraft.Result) -> some View {
         let spending = result.forecast.spending
-        if let spent = result.spent, let last = trial.ledger.checkIns(for: account.id).last {
+        if let spent = result.spent, let last = book.ledger.checkIns(for: account.id).last {
             line(draft.extraIsMoneyIn && spent == .zero ? "Counted as money in" : "Spent since \(last.date.short)", draft.extraIsMoneyIn && spent == .zero ? result.ledger.checkIns.last?.otherMoneyIn ?? .zero : spent, bold: true)
         } else {
             Text("This is the starting point.").font(.headline)
@@ -233,6 +234,37 @@ struct CheckInForm: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// What the strip on the keyboard shows. It shows only while the keyboard is up.
+    private struct StripLine: Equatable {
+        var keyboardUp: Bool, typingBalance: Bool, safe: Cents?, detail: String, canSave: Bool
+    }
+
+    private func stripLine(_ result: CheckInDraft.Result?) -> StripLine {
+        var detail = "Type the balance to see it."
+        if let result {
+            if result.needsAnswer {
+                detail = "More than expected. Answer above to save."
+            } else if let spent = result.spent, let last = book.ledger.checkIns(for: account.id).last {
+                detail = "Spent \(spent.formatted) since \(last.date.short)"
+            } else {
+                detail = "This is the starting point."
+            }
+        }
+        return StripLine(keyboardUp: focus != nil, typingBalance: focus == .balance,
+                         safe: result?.needsAnswer == false ? result?.forecast.safeToSpend.amount : nil,
+                         detail: detail, canSave: result != nil && result?.needsAnswer == false)
+    }
+
+    private func publish(_ line: StripLine) {
+        guard line.keyboardUp else { strip.content = nil; return }
+        strip.content = KeyboardStrip.Content(
+            safe: line.safe, detail: line.detail, canSave: line.canSave,
+            save: { save(draft.result(id: UUID().uuidString)) },
+            flipSign: line.typingBalance ? { flipSign() } : nil,
+            hide: { focus = nil }
+        )
+    }
+
     private func flipSign() {
         let digits = balanceText.filter { $0 != "-" && $0 != "−" }
         balanceText = digits == balanceText ? "-" + digits : digits
@@ -240,7 +272,7 @@ struct CheckInForm: View {
 
     /// Something else changed while the card was open. Boxes he has not typed in show the new figures.
     private func follow() {
-        draft.follow(trial.ledger, today: trial.today)
+        draft.follow(book.ledger, today: book.today)
         for item in draft.items where item.amount != nil && Cents(parsing: amountTexts[item.id] ?? "") != item.amount {
             amountTexts[item.id] = item.amount?.plain
         }
@@ -248,9 +280,9 @@ struct CheckInForm: View {
 
     private func save(_ result: CheckInDraft.Result?) {
         guard let result, !result.needsAnswer else { return }
+        guard book.change("\(account.name) checked in", at: .checkIn(account.id), to: result.ledger) else { return }
         focus = nil
         saves += 1
-        trial.change("\(account.name) checked in", to: result.ledger)
         close()
     }
 }

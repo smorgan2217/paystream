@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift test --package-path Packages/ForecastEngine
       - run: swift test --package-path Packages/Palette
+      - run: swift test --package-path Packages/BookStore
   build:
     needs: packages
     if: github.event_name == 'workflow_dispatch'
@@ -39,6 +40,8 @@ jobs:
           ipad=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print([d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if 'iPad-Air-13' in d['identifier'] or 'iPad-Pro-13' in d['identifier']][-1])")
           echo "PHONE=$(xcrun simctl create Phone com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max "$runtime")" >> "$GITHUB_ENV"
           echo "PAD=$(xcrun simctl create Pad "$ipad" "$runtime")" >> "$GITHUB_ENV"
+          small=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; ids=[d['identifier'] for d in json.load(sys.stdin)['devicetypes']]; print(next(i for k in ['iPhone-SE-3rd-generation','iPhone-16e','iPhone-17e','iPhone-16'] for i in ids if i.endswith(k)))")
+          echo "SMALL=$(xcrun simctl create Small "$small" "$runtime")" >> "$GITHUB_ENV"
       - name: Build
         id: build
         run: |
@@ -56,17 +59,24 @@ jobs:
           xcrun simctl shutdown "$PHONE" || true
           xcrun simctl bootstatus "$PAD" -b
           xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
+      - name: Test on a small iPhone
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          xcrun simctl shutdown all || true
+          xcrun simctl bootstatus "$SMALL" -b
+          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$SMALL" -derivedDataPath build -resultBundlePath small.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo -only-testing:PayStreamUITests/PayStreamUITests/testLargestText 2>&1 | tee small.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 small.log; exit 1; }
       - name: Pictures
         if: always()
         run: |
-          for device in phone pad; do
+          for device in phone pad small; do
             [ -d $device.xcresult ] && xcrun xcresulttool export attachments --path $device.xcresult --output-path pictures/$device || true
           done
       # Small copies in the log, for reviewing from a place that can read logs but not downloads. Made-up figures only.
       - name: Pictures in the log
         if: always()
         run: |
-          for device in phone pad; do
+          for device in phone pad small; do
             [ -f pictures/$device/manifest.json ] || continue
             python3 - "$device" <<'PY'
           import base64, json, os, re, subprocess, sys

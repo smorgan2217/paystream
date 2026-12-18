@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2, 17 Dec 2026
+
+- While you type a check-in, a strip on the keyboard shows what will be safe to spend, with Save, so you don't have to put the keyboard away.
+- A bill you mark paid stays under Needs you until it leaves the account, and **Not paid** takes it back at any time.
+- Your figures are kept in a new, protected way. Last version's trial comes across as the sample.
+- If a save ever fails, it says so where it happened and nothing changes. If PayStream can't read what it keeps, it says so and changes nothing.
+- Settings: **Sample figures** replaces the trial page, and can clear the sample.
+
 ## 0.1.1, 17 Dec 2026
 
 - A check-in also lists what is due in the next three days, under "Arrived early?". If your bank already shows one, tick it and it is counted once.

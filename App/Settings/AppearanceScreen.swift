@@ -3,6 +3,7 @@ import SwiftUI
 struct AppearanceScreen: View {
     @Environment(Appearance.self) private var appearance
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ScrollView {
@@ -26,6 +27,11 @@ struct AppearanceScreen: View {
                 }
                 .tint(theme.good)
                 .card()
+
+                Text("Showing \(appearance.current(phoneIsDark: scheme == .dark).name) now")
+                    .font(.footnote).foregroundStyle(theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                    .accessibilityIdentifier("showing-theme")
             }
             .padding(16)
             .frame(maxWidth: 620)

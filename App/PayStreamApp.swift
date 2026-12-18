@@ -1,15 +1,18 @@
+import BookStore
 import SwiftUI
 
 @main
 struct PayStreamApp: App {
     @State private var appearance = Appearance()
-    @State private var trial = TrialModel()
+    @State private var book = BookModel()
 
     var body: some Scene {
         WindowGroup {
-            Themed(appearance: appearance) { MainTabs() }
-                .environment(appearance)
-                .environment(trial)
+            Themed(appearance: appearance) {
+                if let problem = book.problem { CannotOpenScreen(problem: problem) } else { MainTabs() }
+            }
+            .environment(appearance)
+            .environment(book)
         }
     }
 }
