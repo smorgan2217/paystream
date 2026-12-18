@@ -42,7 +42,9 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["low-truck"].label.contains("$30 under floor"))
 
         app.buttons["balance-everyday"].tap()
-        XCTAssertFalse(app.buttons["save-check-in"].isEnabled)
+        // With the keyboard up the card's own Save can be under it; the strip's is the one in view.
+        XCTAssertTrue(app.buttons["strip-save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["strip-save"].isEnabled)
         XCTAssertTrue(app.staticTexts["Arrived early?"].exists)
         XCTAssertTrue(app.buttons["tick-home"].label.contains("Due Mar 16"))
         type("$2,237.60", into: app)

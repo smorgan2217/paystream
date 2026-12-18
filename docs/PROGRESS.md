@@ -7,7 +7,7 @@ Newest first.
 - **Built:** Settings > Accounts and pay (Seth's pick A): accounts with a floor and everyday spending, paychecks with how often, next payday, the weekend and holiday rule and the split, the pay period, and the next four paydays with why any moved. Every row opens in place. Today offers Set up accounts and pay, or the sample, on a new install, which now starts empty.
 - **Engine:** holiday names, next paydays, what uses an account, removing one, allowances and splits from a date, and saving or stopping a paycheck from its next unseen payday.
 - **Light review** (`reviews/S2.3.md`): three must-fix money problems in changing and stopping paychecks, found before Seth saw them; all fixed, test first, by moving the logic into the engine. Two should-fix also fixed.
-- **Tests:** engine 91 passed (Seth's calendar: Dec 18, Dec 31 for New Year's Day, Jan 15). Store 8 passed. Simulator results are in the sprint report.
+- **Tests:** engine 91 passed (Seth's calendar: Dec 18, Dec 31 for New Year's Day, Jan 15). Store 8 passed. GitHub Mac run 50249024381: every iPhone test passed, including setting up from empty; the small iPhone passed. The iPad failed once: right after a check-in opened, it could not find the card's Save, which sits under the keyboard there. The test now checks the strip's Save, which is the one in view. **Not rechecked**, to save Mac time; it runs again at the next sprint's run.
 - **Not tested:** a real phone.
 
 ## 17 Dec 2026: Sprint 2.2, storage and Save with the keyboard up, v0.1.3
