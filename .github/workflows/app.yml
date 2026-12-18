@@ -4,6 +4,11 @@
 name: App
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Run only these iPhone tests (names separated by spaces), to recheck a fix cheaply"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths: [App/**, Packages/**, UITests/**, Config/**, PayStream.xcodeproj/**, scripts/**, VERSION, .github/workflows/app.yml]
@@ -48,19 +53,20 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build 2>&1 | tee build.log | grep -E "error:|warning:|\*\* " || { tail -60 build.log; exit 1; }
       - name: Test on iPhone
+        env: { ONLY: "${{ inputs.only }}" }
         run: |
           set -o pipefail
           xcrun simctl bootstatus "$PHONE" -b
-          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build -resultBundlePath phone.xcresult 2>&1 | tee phone.log | grep -E "error:|AUDIT|Test Case.*(passed|failed)|\*\* " || { tail -60 phone.log; exit 1; }
+          xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PHONE" -derivedDataPath build -resultBundlePath phone.xcresult $(for t in $ONLY; do printf -- '-only-testing:PayStreamUITests/PayStreamUITests/%s ' "$t"; done) 2>&1 | tee phone.log | grep -E "error:|AUDIT|Test Case.*(passed|failed)|\*\* " || { tail -60 phone.log; exit 1; }
       - name: Test on iPad
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.only == '' }}
         run: |
           set -o pipefail
           xcrun simctl shutdown "$PHONE" || true
           xcrun simctl bootstatus "$PAD" -b
           xcodebuild test-without-building -project PayStream.xcodeproj -scheme PayStream -destination "id=$PAD" -derivedDataPath build -resultBundlePath pad.xcresult -only-testing:PayStreamUITests/PayStreamUITests/testCheckInFromStartToUndo 2>&1 | tee pad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " || { tail -60 pad.log; exit 1; }
       - name: Test on a small iPhone
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.only == '' }}
         run: |
           set -o pipefail
           xcrun simctl shutdown all || true

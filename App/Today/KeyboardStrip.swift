@@ -22,11 +22,17 @@ final class KeyboardStrip {
 struct KeyboardStripView: View {
     let content: KeyboardStrip.Content
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric private var square = 50
+
+    private var side: CGFloat { textSize.isAccessibilitySize ? 50 : square }
 
     var body: some View {
         VStack(spacing: 10) {
-            Flexible(spacing: 4) {
+            // At the largest text sizes the keyboard leaves little room, so the strip keeps only its buttons;
+            // the same figures are in the card.
+            if !textSize.isAccessibilitySize {
+                Flexible(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Safe to spend will be").font(.subheadline)
                     Text(content.detail).font(.footnote).foregroundStyle(theme.secondary)
@@ -38,9 +44,10 @@ struct KeyboardStripView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("strip-result")
+            }
             HStack(spacing: 8) {
                 if let flip = content.flipSign {
-                    Button(action: flip) { Image(systemName: "plus.forwardslash.minus").frame(width: square, height: square) }
+                    Button(action: flip) { Image(systemName: "plus.forwardslash.minus").frame(width: side, height: side) }
                         .buttonStyle(TintedSquareStyle())
                         .accessibilityLabel("Below zero")
                 }
@@ -48,7 +55,7 @@ struct KeyboardStripView: View {
                     .buttonStyle(MainButtonStyle())
                     .disabled(!content.canSave)
                     .accessibilityIdentifier("strip-save")
-                Button(action: content.hide) { Image(systemName: "keyboard.chevron.compact.down").frame(width: square, height: square) }
+                Button(action: content.hide) { Image(systemName: "keyboard.chevron.compact.down").frame(width: side, height: side) }
                     .buttonStyle(TintedSquareStyle())
                     .accessibilityLabel("Hide keyboard")
                     .accessibilityIdentifier("hide-keyboard")
