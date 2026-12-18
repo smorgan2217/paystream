@@ -34,7 +34,7 @@
 
 ## Parked findings and known limits
 
-- The app has no icon yet. Options on a canvas before 1.0.0.
+- Put the approved icon in the app (Seth, 18 Dec 2026). The art is in `design/app-icon/`; the PNGs go into `AppIcon.appiconset`, or make an Icon Composer file for the full glass effect.
 - A trial file that cannot be read is replaced by a fresh one. Fine for made-up data; Milestone 2's storage must never do this.
 
 ## Closed
