@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4, 18 Dec 2026
+
+- **Settings > Accounts and pay**: add your accounts, each with how low it should go and any everyday spending; add your paycheck, how often it comes, the next payday, and how it is split between accounts. Every row opens right where it is.
+- The next four paydays are listed, with any moved by a weekend or holiday and why.
+- A new install starts empty, with **Set up accounts and pay** and **Try the sample figures** on Today.
+
 ## 0.1.3, 17 Dec 2026
 
 - At the largest text sizes, the strip on the keyboard keeps only its buttons, so the balance you are typing stays in view.

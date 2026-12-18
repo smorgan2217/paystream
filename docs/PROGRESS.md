@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.3, accounts and the pay calendar, v0.1.4
+
+- **Built:** Settings > Accounts and pay (Seth's pick A): accounts with a floor and everyday spending, paychecks with how often, next payday, the weekend and holiday rule and the split, the pay period, and the next four paydays with why any moved. Every row opens in place. Today offers Set up accounts and pay, or the sample, on a new install, which now starts empty.
+- **Engine:** holiday names, next paydays, what uses an account, removing one, allowances and splits from a date, and saving or stopping a paycheck from its next unseen payday.
+- **Light review** (`reviews/S2.3.md`): three must-fix money problems in changing and stopping paychecks, found before Seth saw them; all fixed, test first, by moving the logic into the engine. Two should-fix also fixed.
+- **Tests:** engine 91 passed (Seth's calendar: Dec 18, Dec 31 for New Year's Day, Jan 15). Store 8 passed. Simulator results are in the sprint report.
+- **Not tested:** a real phone.
+
 ## 17 Dec 2026: Sprint 2.2, storage and Save with the keyboard up, v0.1.3
 
 - **Built:** the `BookStore` package keeps everything in one protected, versioned file (Seth chose this over SwiftData). The trial's file from Milestone 1 is read once and becomes the sample. Every change is saved before it shows; a failed save changes nothing and says so where it happened. A damaged file, or one from a later version, is never replaced.

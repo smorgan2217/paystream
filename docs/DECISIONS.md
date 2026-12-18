@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.3
+
+- New installs start empty now that accounts can be added (as planned on 17 Dec). Existing installs keep what they have.
+- A change to an allowance or a split counts from the current pay period or next payday; changing when a paycheck comes starts a new one from the next payday and ends the old one, so the past never changes.
+- Removing an account is refused while anything uses it, rather than moving or deleting bills behind Seth's back.
+- Twice-a-month pay, account colors and roles, and closing an account from a date are not in this sprint (backlog).
+
 ## 17 Dec 2026: Sprint 2.1 picks (Seth)
 
 - **Save with the keyboard up:** "I like B. Strip on the keyboard with save and safe to spend." Built in Sprint 2.2.

@@ -6,6 +6,11 @@
 
 ## Before 1.0.0
 
+- Account colors and roles (everyday, bills, spending), from the spec, section 1. Milestone 3, where spending accounts arrive.
+- Closing an account from a date while keeping its history (spec, section 1). Today an account can only be removed once nothing uses it.
+- Pay twice a month (on two set days).
+- Changing the pay period's start day can make the current period use the previous allowance (review S23-R7).
+
 - On an iPad the Today title does not line up with the cards. Milestone 6 at the latest.
 - The build date uses the builder's time zone.
 

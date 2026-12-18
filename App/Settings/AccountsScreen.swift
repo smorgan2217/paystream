@@ -232,7 +232,7 @@ struct AccountEditor: View {
     }
 
     @ViewBuilder private func removal(_ account: Account) -> some View {
-        let uses = book.ledger.uses(of: account.id)
+        let uses = book.ledger.uses(of: account.id, today: book.today)
         if askingToRemove {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Remove \(account.name), with its check-ins? This can’t be undone.")
@@ -285,7 +285,7 @@ struct AccountEditor: View {
     }
 
     private func remove(_ account: Account) {
-        guard let ledger = book.ledger.removing(account.id) else { return }
+        guard let ledger = book.ledger.removing(account.id, today: book.today) else { return }
         if book.change("\(account.name) removed", at: .setup, to: ledger) { close() }
     }
 }
@@ -351,6 +351,10 @@ struct PaycheckEditor: View {
             }
             .pickerStyle(.segmented)
             DatePicker("Next payday", selection: $next, displayedComponents: .date)
+            if arrives != CivilDate(next) {
+                Text("Arrives \(arrives.withDay)" + (holiday.map { ", because of \($0)" } ?? ", because of the weekend"))
+                    .font(.footnote).foregroundStyle(theme.secondary)
+            }
             Flexible(spacing: 4) {
                 Text("On a weekend or holiday").foregroundStyle(theme.secondary)
                 Spacer(minLength: 8)
@@ -394,7 +398,7 @@ struct PaycheckEditor: View {
     @ViewBuilder private var stopping: some View {
         if askingToStop {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Stop this paycheck from \(CivilDate(next).withDay) on? Paydays before then stay in the forecast.")
+                Text("Stop this paycheck from \(stopDay.withDay) on? Paydays before then stay in the forecast.")
                 HStack {
                     Button("Stop it", role: .destructive, action: stop).buttonStyle(SmallButtonStyle())
                     Button("Keep it") { askingToStop = false }.buttonStyle(SmallButtonStyle())
@@ -423,10 +427,30 @@ struct PaycheckEditor: View {
 
     private func accountName(_ id: AccountID) -> String { book.ledger.accounts.first { $0.id == id }?.name ?? "" }
 
-    /// The next payday's plain date, for an existing paycheck.
-    private var upcomingDue: CivilDate? {
-        guard let paycheck else { return nil }
-        return book.ledger.paydays(from: book.today, count: 24).first { $0.paycheck == paycheck.id }?.due
+    /// The next payday no account has seen yet, for an existing paycheck. Changes count from it.
+    private var upcoming: (due: CivilDate, expected: CivilDate)? {
+        paycheck.flatMap { book.ledger.nextUnseenPayday(of: $0.id, today: book.today) }
+    }
+
+    private var arrives: CivilDate { rule.apply(to: CivilDate(next)) }
+    private var holiday: String? {
+        let due = CivilDate(next)
+        return (0...abs(due - arrives)).lazy.compactMap { BankCalendar.holiday(on: min(due, arrives) + $0) }.first
+    }
+
+    private var stopDay: CivilDate { upcoming?.expected ?? book.today }
+
+    /// How often, keeping a monthly paycheck's own day (the 31st stays the last day) unless the day itself changed.
+    private var repeats: Repeat {
+        let date = CivilDate(next)
+        if let paycheck, Often(paycheck.repeats) == often, case .months(_, let on, _) = paycheck.repeats, date.day == upcoming?.due.day {
+            return .months(every: 1, on: on, from: date)
+        }
+        if let paycheck, Often(paycheck.repeats) == often, case .weeks(let every, _) = paycheck.repeats,
+           (date - (upcoming?.due ?? date)) % (7 * max(every, 1)) == 0 {
+            return paycheck.repeats
+        }
+        return often.repeats(from: date)
     }
 
     private func load() {
@@ -442,8 +466,8 @@ struct PaycheckEditor: View {
         if case .fixed(let cents) = paycheck.amount { amount = cents.boxText }
         often = Often(paycheck.repeats)
         rule = paycheck.businessDays
-        if let due = upcomingDue { next = due.phoneDate }
-        let split = paycheck.split(on: upcomingDue ?? book.today)
+        if let due = upcoming?.due { next = due.phoneDate }
+        let split = paycheck.split(on: upcoming?.due ?? book.today)
         shares = accounts.map { account in
             let part = split?.parts.first { $0.account == account.id }
             return Share(id: account.id, kind: part == nil ? .nothing : (part?.amount == nil ? .rest : .fixed), amount: part?.amount?.boxText ?? "")
@@ -452,39 +476,17 @@ struct PaycheckEditor: View {
 
     private func save() {
         guard let pay = Cents(parsing: amount), problem == nil else { return }
-        let from = CivilDate(next)
-        let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? "Paycheck" : name.trimmingCharacters(in: .whitespaces)
-        var ledger = book.ledger
-        if let paycheck {
-            let repeats = often.repeats(from: from)
-            let sameDates = Often(paycheck.repeats) == often && upcomingDue == from && paycheck.businessDays == rule
-            var id = paycheck.id
-            if !sameDates {
-                id = ScheduleID(rawValue: UUID().uuidString)
-                ledger = ledger.changingPaycheck(paycheck.id, name: title, amount: .fixed(pay), repeats: repeats,
-                                                 businessDays: rule, from: from, newID: id)
-                if !ledger.schedules.contains(where: { $0.id == id }) { id = paycheck.id }
-            }
-            guard let index = ledger.schedules.firstIndex(where: { $0.id == id }) else { return }
-            ledger.schedules[index].name = title
-            ledger.schedules[index].amount = .fixed(pay)
-            if ledger.schedules[index].split(on: from)?.parts != parts {
-                ledger.schedules[index] = ledger.schedules[index].settingSplit(parts, from: from)
-            }
-        } else {
-            ledger.schedules.append(Schedule(
-                id: ScheduleID(rawValue: UUID().uuidString), name: title,
-                money: .paycheck([DepositSplit(from: from, parts: parts)]), repeats: often.repeats(from: from),
-                businessDays: rule, amount: .fixed(pay), activeFrom: from
-            ))
-        }
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let title = trimmed.isEmpty ? "Paycheck" : trimmed
+        let plan = PaycheckPlan(name: title, amount: pay, repeats: repeats, businessDays: rule, parts: parts)
+        let ledger = book.ledger.savingPaycheck(paycheck?.id, plan, firstDue: CivilDate(next), today: book.today,
+                                                newID: ScheduleID(rawValue: UUID().uuidString))
         if book.change("\(title) saved", at: .setup, to: ledger) { close() }
     }
 
     private func stop() {
         guard let paycheck else { return }
-        let ledger = book.ledger.endingPaycheck(paycheck.id, from: upcomingDue ?? CivilDate(next))
-        if book.change("\(paycheck.name) stopped", at: .setup, to: ledger) { close() }
+        if book.change("\(paycheck.name) stopped", at: .setup, to: book.ledger.stoppingPaycheck(paycheck.id, today: book.today)) { close() }
     }
 }
 

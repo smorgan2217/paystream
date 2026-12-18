@@ -36,13 +36,13 @@ import Testing
     }
 
     @Test func anAccountInUseCannotBeRemoved() throws {
-        #expect(Trial.ledger.uses(of: Trial.truck) == ["Paycheck", "Truck payment"])
-        #expect(Trial.ledger.removing(Trial.truck) == nil)
+        #expect(Trial.ledger.uses(of: Trial.truck, today: Trial.today) == ["Paycheck", "Truck payment"])
+        #expect(Trial.ledger.removing(Trial.truck, today: Trial.today) == nil)
         var book = Trial.ledger
         book.accounts.append(Account(id: "spare", name: "Spare"))
         book.checkIns.append(CheckIn(id: "s", account: "spare", date: Trial.today, balance: usd("10")))
         book.notes[OccurrenceID(schedule: "x", due: Trial.today, account: "spare")] = OccurrenceNote(paid: true)
-        let removed = try #require(book.removing("spare"))
+        let removed = try #require(book.removing("spare", today: Trial.today))
         #expect(removed == Trial.ledger)
     }
 
@@ -89,35 +89,110 @@ import Testing
     }
 }
 
+/// Changing or stopping a paycheck never touches a payday already in an account (Sprint 2.3 review, S23-R1 to R5).
 @Suite struct PaycheckChangeTests {
-    @Test func changingWhenPaidKeepsPastPaydays() throws {
-        let book = Trial.ledger.changingPaycheck(
-            "paycheck", name: "Paycheck", amount: .fixed(usd("2500")),
-            repeats: .months(every: 1, on: .day(1), from: on(2026, 4, 1)), businessDays: .previous,
-            from: on(2026, 4, 1), newID: "paycheck-2")
-        #expect(book.paychecks.map(\.id) == ["paycheck", "paycheck-2"])
-        let dates = book.paydays(from: on(2026, 3, 14), count: 3).map(\.date)
-        #expect(dates == [on(2026, 3, 20), on(2026, 4, 1), on(2026, 5, 1)])
-        let everyday = try #require(book.forecast(for: Trial.everyday, today: Trial.today))
-        #expect(everyday.days.first { $0.date == on(2026, 4, 1) }?.occurrences.filter(\.isPaycheck).map(\.amount) == [usd("2200")])
-        #expect(book.currentPaychecks(today: on(2026, 4, 2)).map(\.id) == ["paycheck-2"])
+    let plan = PaycheckPlan(name: "Paycheck", amount: usd("2400"), repeats: .weeks(every: 2, from: on(2026, 3, 20)),
+                            businessDays: .previous, parts: [.init(Trial.truck, usd("300")), .init(Trial.everyday, nil)])
+
+    /// A weekly paycheck that started today and has already arrived.
+    func paidToday() -> Ledger {
+        var book = ledger([pay("2400", .weeks(every: 1, from: on(2026, 3, 13)))], allowance: "0")
+        book.schedules[0].activeFrom = on(2026, 3, 13)
+        book.post(OccurrenceID(schedule: book.schedules[0].id, due: on(2026, 3, 13), account: main), on: on(2026, 3, 13), amount: usd("2400"))
+        return book
     }
 
-    @Test func aPaycheckThatNeverCameIsReplacedInPlace() {
-        let book = ledger([pay("100", .weeks(every: 2, from: on(2026, 12, 18)))], allowance: "0")
-        var start = book
-        start.schedules[0].activeFrom = on(2026, 12, 18)
-        let changed = start.changingPaycheck(start.schedules[0].id, name: "Pay", amount: .fixed(usd("200")),
-            repeats: .weeks(every: 1, from: on(2026, 12, 18)), businessDays: .none, from: on(2026, 12, 18), newID: "new")
-        #expect(changed.paychecks.count == 1 && changed.paychecks[0].name == "Pay" && changed.paychecks[0].activeFrom == on(2026, 12, 18))
+    @Test func stoppingOnPaydayKeepsTodaysPay() {
+        let book = paidToday()
+        let stopped = book.stoppingPaycheck(book.schedules[0].id, today: on(2026, 3, 13))
+        #expect(stopped.schedules.first?.activeTo == on(2026, 3, 19))
+        #expect(stopped.forecast(for: main, today: on(2026, 3, 13))?.balanceNow == usd("3400"))
+        #expect(stopped.paydays(from: on(2026, 3, 14), count: 1).isEmpty)
     }
 
-    @Test func endingAPaycheck() {
-        let ended = Trial.ledger.endingPaycheck("paycheck", from: on(2026, 3, 21))
-        #expect(ended.paychecks[0].activeTo == on(2026, 3, 20))
-        #expect(ended.paydays(from: on(2026, 3, 21), count: 1).isEmpty)
-        var fresh = Trial.ledger
-        fresh.schedules[0].activeFrom = on(2026, 3, 20)
-        #expect(fresh.endingPaycheck("paycheck", from: on(2026, 3, 14)).paychecks.isEmpty)
+    @Test func changingOnPaydayKeepsTodaysPay() {
+        let book = paidToday()
+        let id = book.schedules[0].id
+        let changed = book.savingPaycheck(id, PaycheckPlan(name: "Pay", amount: usd("2400"), repeats: .weeks(every: 2, from: on(2026, 3, 20)),
+            businessDays: .none, parts: [.init(main, nil)]), firstDue: on(2026, 3, 20), today: on(2026, 3, 13), newID: "new")
+        #expect(changed.forecast(for: main, today: on(2026, 3, 13))?.balanceNow == usd("3400"))
+        #expect(changed.forecast(for: main, today: on(2026, 3, 13))?.unconfirmed.isEmpty == true)
+        #expect(changed.paydays(from: on(2026, 3, 14), count: 2).map(\.date) == [on(2026, 3, 20), on(2026, 4, 3)])
+    }
+
+    /// A payday that came before the change keeps its amount, even if it was never confirmed.
+    @Test func aNewAmountLeavesPastPaydaysAlone() throws {
+        var book = ledger([pay("2400", .weeks(every: 2, from: on(2026, 3, 10)))], allowance: "0")
+        book.schedules[0].activeFrom = on(2026, 3, 10)
+        let id = book.schedules[0].id
+        let before = try #require(book.forecast(for: main, today: on(2026, 3, 13))).balanceNow
+        let changed = book.savingPaycheck(id, PaycheckPlan(name: "Paycheck", amount: usd("2500"), repeats: .weeks(every: 2, from: on(2026, 3, 10)),
+            businessDays: .none, parts: [.init(main, nil)]), firstDue: on(2026, 3, 24), today: on(2026, 3, 13), newID: "new")
+        let after = try #require(changed.forecast(for: main, today: on(2026, 3, 13)))
+        #expect(after.balanceNow == before)
+        #expect(after.days.first { $0.date == on(2026, 3, 24) }?.occurrences.map(\.amount) == [usd("2500")])
+    }
+
+    /// The payday due Saturday Aug 1 arrives Friday Jul 31, and is the first one.
+    @Test func aNewPaycheckMovedEarlierKeepsItsFirstPayday() {
+        let book = ledger([], allowance: "0").savingPaycheck(nil, PaycheckPlan(name: "Pay", amount: usd("100"),
+            repeats: .months(every: 1, on: .day(1), from: on(2026, 8, 1)), businessDays: .previous, parts: [.init(main, nil)]),
+            firstDue: on(2026, 8, 1), today: on(2026, 7, 20), newID: "pay")
+        #expect(book.paydays(from: on(2026, 7, 20), count: 2).map(\.date) == [on(2026, 7, 31), on(2026, 9, 1)])
+    }
+
+    /// Seth's calendar: stopping on Dec 19 stops the payday that arrives Dec 31, though it is due Jan 1.
+    @Test func stoppingBeforeAHolidayPayday() {
+        var book = ledger([pay("2400", .weeks(every: 2, from: on(2026, 12, 18)))], allowance: "0")
+        book.schedules[0].businessDays = .previous
+        book.schedules[0].activeFrom = on(2026, 12, 18)
+        let stopped = book.stoppingPaycheck(book.schedules[0].id, today: on(2026, 12, 19))
+        #expect(stopped.paydays(from: on(2026, 12, 19), count: 1).isEmpty)
+        #expect(stopped.schedules[0].activeTo == on(2026, 12, 30))
+    }
+
+    @Test func changingBeforeAHolidayPaydayChangesIt() {
+        var book = ledger([pay("2400", .weeks(every: 2, from: on(2026, 12, 18)))], allowance: "0")
+        book.schedules[0].businessDays = .previous
+        book.schedules[0].activeFrom = on(2026, 12, 18)
+        let changed = book.savingPaycheck(book.schedules[0].id, PaycheckPlan(name: "Paycheck", amount: usd("2500"),
+            repeats: .weeks(every: 2, from: on(2026, 12, 18)), businessDays: .previous, parts: [.init(main, nil)]),
+            firstDue: on(2027, 1, 1), today: on(2026, 12, 19), newID: "new")
+        let forecast = changed.forecast(for: main, today: on(2026, 12, 19))
+        #expect(forecast?.days.first { $0.date == on(2026, 12, 31) }?.occurrences.map(\.amount) == [usd("2500")])
+    }
+
+    @Test func onlyANewNameChangesNothingElse() {
+        let renamed = Trial.ledger.savingPaycheck("paycheck", PaycheckPlan(name: "Salary", amount: usd("2400"),
+            repeats: .weeks(every: 2, from: on(2026, 3, 20)), businessDays: .previous, parts: plan.parts),
+            firstDue: on(2026, 3, 20), today: Trial.today, newID: "new")
+        var expected = Trial.ledger
+        expected.schedules[0].name = "Salary"
+        #expect(renamed == expected)
+    }
+
+    @Test func aNoteOnTheNextPaydayMovesWithIt() {
+        var book = Trial.ledger
+        let next = OccurrenceID(schedule: "paycheck", due: on(2026, 4, 3), account: Trial.everyday)
+        book.notes[next] = OccurrenceNote(skipped: true)
+        let changed = book.savingPaycheck("paycheck", PaycheckPlan(name: "Paycheck", amount: usd("2500"),
+            repeats: .weeks(every: 2, from: on(2026, 3, 20)), businessDays: .previous, parts: plan.parts),
+            firstDue: on(2026, 4, 3), today: on(2026, 3, 25), newID: "new")
+        #expect(changed.notes[next] == nil)
+        #expect(changed.notes[OccurrenceID(schedule: "new", due: on(2026, 4, 3), account: Trial.everyday)]?.skipped == true)
+    }
+
+    /// Once no paycheck sends money to an account any more, it can be removed.
+    @Test func anAccountOnlyUsedInThePastCanGo() {
+        var book = Trial.ledger
+        book.schedules.removeAll { $0.id == "truck" }
+        book = book.savingPaycheck("paycheck", PaycheckPlan(name: "Paycheck", amount: usd("2400"),
+            repeats: .weeks(every: 2, from: on(2026, 3, 20)), businessDays: .previous, parts: [.init(Trial.everyday, nil)]),
+            firstDue: on(2026, 4, 3), today: on(2026, 3, 25), newID: "new")
+        #expect(book.uses(of: Trial.truck, today: on(2026, 3, 25)).isEmpty)
+        #expect(book.removing(Trial.truck, today: on(2026, 3, 25)) != nil)
+        // Stopped paychecks don't count either.
+        let stopped = Trial.ledger.stoppingPaycheck("paycheck", today: on(2026, 3, 25))
+        #expect(stopped.uses(of: Trial.truck, today: on(2026, 4, 10)) == ["Truck payment"])
     }
 }

@@ -24,7 +24,7 @@ For any new screen or a visible change of look, first propose a few different op
 
 ## Stack and commands
 
-Swift 6, SwiftUI, iOS and iPadOS 26.0 and later; SwiftData, Swift Charts, Foundation Models, PDFKit, Vision, UserNotifications, BackgroundTasks and Keychain as their milestones arrive. No outside packages; ask before adding one. Reasons are in `docs/ARCHITECTURE.md`.
+Swift 6, SwiftUI, iOS and iPadOS 26.0 and later; Swift Charts, Foundation Models, PDFKit, Vision, UserNotifications, BackgroundTasks and Keychain as their milestones arrive. Figures are kept in versioned files by `Packages/BookStore` (not SwiftData; Seth, 17 Dec 2026). No outside packages; ask before adding one. Reasons are in `docs/ARCHITECTURE.md`.
 
 | Command | What it does |
 | --- | --- |
@@ -34,7 +34,7 @@ Swift 6, SwiftUI, iOS and iPadOS 26.0 and later; SwiftData, Swift Charts, Founda
 | `swift test --package-path Packages/BookStore` | Saving and opening the figures |
 | `open PayStream.xcodeproj` | The app, on a Mac |
 
-Pushing a change to the app also builds and tests it on a GitHub Mac (`docs/TESTING.md`). Those minutes come out of the account's monthly allowance at ten times the rate, so test locally first and push once.
+Every push runs the package tests on Linux. The app is built and tested on a GitHub Mac only when started by hand (Actions > App > Run workflow; `only` reruns chosen iPhone tests): once at the end of a sprint, and to recheck a fix (Seth, 17 Dec 2026). Mac minutes cost about ten times Linux ones, so test locally first.
 
 ## Conventions
 

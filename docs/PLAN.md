@@ -75,7 +75,14 @@ Sprint plan approved by Seth, 17 Dec 2026 ("Approved, continue."), from `proposa
 - [x] A save that fails says so where it happened, and changes nothing.
 - [x] Tests of a remembered theme, Match iPhone and a small iPhone.
 - [ ] Data survives installing again from Xcode. *Only a real phone can show it: About's "First opened" stays the same.*
-### Sprint 2.3: Accounts and the pay calendar: not started
+### Sprint 2.3: Accounts and the pay calendar: done, 18 Dec 2026 (0.1.4)
+
+- [x] Add, rename and remove accounts, with a floor and an optional everyday allowance that counts from the current pay period. Removing asks first, and is refused while a paycheck or bill uses the account.
+- [x] Paychecks: amount, how often, next payday, weekend and holiday rule, and the split between accounts from the next payday. Changing dates keeps past paydays. Stopping asks first.
+- [x] The pay period: start day and length.
+- [x] Seth's calendar gives Fri, Dec 18, Thu, Dec 31 (New Year's Day) and Fri, Jan 15 (engine test).
+- [x] Every edit opens in place (Seth's pick A).
+- [x] A new install starts empty, with Set up accounts and pay and Try the sample figures on Today.
 ### Sprint 2.4: The Bills tab: not started
 ### Sprint 2.5: Timeline: not started
 ### Sprint 2.6: An encrypted copy: not started

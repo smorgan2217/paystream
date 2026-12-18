@@ -9,7 +9,7 @@
 | Theme contrast | `swift test --package-path Packages/Palette` | Same |
 | The app, in a simulator | `xcodebuild test -project PayStream.xcodeproj -scheme PayStream -destination 'platform=iOS Simulator,name=<a simulator>'` | Mac |
 
-Every push that changes the app first runs the engine and theme tests on a Linux builder, then builds the app and runs the simulator tests on a GitHub Mac (`.github/workflows/app.yml`), which keeps pictures of the screens for 14 days. Mac builders use the account's included GitHub minutes ten times as fast as ordinary ones, so it runs only when the app changed.
+Every push runs the engine, theme and store tests on a Linux builder. The app is built and its simulator tests run on a GitHub Mac (`.github/workflows/app.yml`) only when started by hand: Actions > App > Run workflow. That is done once at the end of each sprint; to recheck a fix, the `only` box runs just the named iPhone tests. Pictures of the screens are kept for 14 days. Mac minutes cost about ten times Linux ones (Seth, 17 Dec 2026).
 
 ## What each kind proves
 
