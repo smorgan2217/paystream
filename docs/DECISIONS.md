@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 17 Dec 2026: Sprint 2.1 picks (Seth)
+
+- **Save with the keyboard up:** "I like B. Strip on the keyboard with save and safe to spend." Built in Sprint 2.2.
+- **Bills list:** "I really like them all. But lean more towards B. Coming up by pay period. But I'd also like there to be a calendar view like in C. Perhaps 2 different views...." Bills gets two views, Coming up and Calendar, in Sprint 2.4.
+- **Accounts and pay:** "I think I prefer A on this one...." A settings list, in Sprint 2.3.
+- **GitHub's Mac builders:** Seth had not known they were in use ("I was never made aware of this until now"). Automatic Mac runs are paused until he decides how the app is tested; the money math still runs on Linux with each push.
+
 ## 17 Dec 2026: Milestone 1 approved, with answers to the gate questions (Seth)
 
 "Continue!"

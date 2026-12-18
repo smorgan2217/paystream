@@ -1,8 +1,9 @@
-# Builds the app and runs its tests in simulators, because the place it is written has no Xcode.
-# A Mac builder uses the account's included minutes ten times as fast as Linux, so it runs only
-# when something in the app changed, and a newer push cancels an older run.
+# The money math runs on every push, on Linux. The app is built and tested in simulators on a
+# GitHub Mac only when started by hand (Actions > App > Run workflow), because a Mac uses the
+# account's included minutes ten times as fast. Paused automatic Mac runs, Seth, 17 Dec 2026.
 name: App
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: [App/**, Packages/**, UITests/**, Config/**, PayStream.xcodeproj/**, scripts/**, VERSION, .github/workflows/app.yml]
@@ -23,6 +24,7 @@ jobs:
       - run: swift test --package-path Packages/Palette
   build:
     needs: packages
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
