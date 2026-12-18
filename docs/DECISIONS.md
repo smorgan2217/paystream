@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.4
+
+- Coming up has a third group, **Later**, with the next time of every bill not in the two pay periods, so a yearly bill can always be found and edited without a third view.
+- Every kind of schedule now follows the paycheck rule: a change counts from its next unseen time (`savingSchedule`).
+- Paychecks stay in Settings > Accounts and pay; the Bills tab shows them but edits bills and moves.
+
 ## 18 Dec 2026: Sprint 2.3
 
 - New installs start empty now that accounts can be added (as planned on 17 Dec). Existing installs keep what they have.

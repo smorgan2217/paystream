@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 18 Dec 2026: Sprint 2.4, the Bills tab, v0.1.5
+
+- **Built:** the Bills tab (Seth's picks): Coming up by pay period, with a Later group so every bill can be found, and a month Calendar. Every bill opens in its row with all six amount rules, any number of weeks or months, due date, days until it leaves the account, the weekend and holiday rule, autopay or paid by Seth with grace, and the account; moves between accounts too. Mark paid from a row. A paycheck's row points to Accounts and pay. The Undo bar hides while the keyboard is up.
+- **Engine:** what is coming up and each month's days and totals; saving and removing any schedule with each due date in exactly one version, keeping everything seen, paid or past; estimates read every version's history.
+- **Light review** (`reviews/S2.4.md`): five must-fix problems, including a paycheck that could be turned into a bill and a bill counted twice after a change. All fixed, test first; two should-fix fixed too.
+- **Tests:** engine 109 passed. Store 8 passed. Simulator results are in the sprint report.
+- **Not tested:** a real phone.
+
 ## 18 Dec 2026: Sprint 2.3, accounts and the pay calendar, v0.1.4
 
 - **Built:** Settings > Accounts and pay (Seth's pick A): accounts with a floor and everyday spending, paychecks with how often, next payday, the weekend and holiday rule and the split, the pay period, and the next four paydays with why any moved. Every row opens in place. Today offers Set up accounts and pay, or the sample, on a new install, which now starts empty.

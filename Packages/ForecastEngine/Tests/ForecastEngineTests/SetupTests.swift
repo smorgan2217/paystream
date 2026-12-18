@@ -105,7 +105,7 @@ import Testing
     @Test func stoppingOnPaydayKeepsTodaysPay() {
         let book = paidToday()
         let stopped = book.stoppingPaycheck(book.schedules[0].id, today: on(2026, 3, 13))
-        #expect(stopped.schedules.first?.activeTo == on(2026, 3, 19))
+        #expect(stopped.schedules.first?.activeTo == on(2026, 3, 13)) // today's payday, already in
         #expect(stopped.forecast(for: main, today: on(2026, 3, 13))?.balanceNow == usd("3400"))
         #expect(stopped.paydays(from: on(2026, 3, 14), count: 1).isEmpty)
     }
@@ -148,7 +148,7 @@ import Testing
         book.schedules[0].activeFrom = on(2026, 12, 18)
         let stopped = book.stoppingPaycheck(book.schedules[0].id, today: on(2026, 12, 19))
         #expect(stopped.paydays(from: on(2026, 12, 19), count: 1).isEmpty)
-        #expect(stopped.schedules[0].activeTo == on(2026, 12, 30))
+        #expect(stopped.schedules[0].activeTo == on(2026, 12, 18)) // the last payday already past
     }
 
     @Test func changingBeforeAHolidayPaydayChangesIt() {
@@ -179,7 +179,7 @@ import Testing
             repeats: .weeks(every: 2, from: on(2026, 3, 20)), businessDays: .previous, parts: plan.parts),
             firstDue: on(2026, 4, 3), today: on(2026, 3, 25), newID: "new")
         #expect(changed.notes[next] == nil)
-        #expect(changed.notes[OccurrenceID(schedule: "new", due: on(2026, 4, 3), account: Trial.everyday)]?.skipped == true)
+        #expect(changed.notes[OccurrenceID(schedule: "paycheck+new", due: on(2026, 4, 3), account: Trial.everyday)]?.skipped == true)
     }
 
     /// Once no paycheck sends money to an account any more, it can be removed.

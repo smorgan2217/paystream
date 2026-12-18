@@ -17,7 +17,7 @@ Settings > **Accounts and pay** is where PayStream learns your checking accounts
 - **On a weekend or holiday**: most employers pay the **day before**. PayStream knows the bank holidays, and says under the date when the next payday will really arrive, for example **Arrives Thu, Dec 31, because of New Year's Day**.
 - **Where it goes**: for each account, Nothing, a **Fixed** amount, or **The rest**. One account takes the rest. A change to the split counts from the next payday; earlier paydays keep theirs.
 - Any change counts from the next payday that hasn't reached your account yet. Paydays already in, or already past, keep their dates, amounts and split.
-- **Stop this paycheck** asks first, and stops from that same next payday. Paydays before it stay in the forecast.
+- **Stop this paycheck** asks first. Paydays already in your account or already past stay in the forecast; the rest stop.
 - An account can be removed once no paycheck or bill still sends money to it or takes money from it.
 
 ## Pay period

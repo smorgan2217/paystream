@@ -79,7 +79,7 @@ extension Ledger {
     /// a transfer is one amount seen from two sides.
     func pastAmounts(of schedule: Schedule) -> [PastAmount] {
         var postings: [CivilDate: [AccountID: OccurrenceNote.Posting]] = [:]
-        for (id, note) in notes where id.schedule == schedule.id {
+        for (id, note) in notes where id.schedule.root == schedule.id.root {
             if let posting = note.posting { postings[id.due, default: [:]][id.account] = posting }
         }
         return postings.compactMap { due, parts in

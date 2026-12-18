@@ -156,7 +156,10 @@ struct BillRow: View {
                     Button(item.paid ? "Not paid" : "Mark paid") { book.markPaid(occurrence, !item.paid, at: .bills) }
                         .buttonStyle(SmallButtonStyle())
                 }
-                if let schedule = book.ledger.schedules.first(where: { $0.id == item.schedule }) {
+                if item.direction == .moneyIn {
+                    NavigationLink("Change it in Accounts and pay") { AccountsScreen() }
+                        .buttonStyle(SmallButtonStyle())
+                } else if let schedule = book.ledger.schedules.first(where: { $0.id == item.schedule }) {
                     let due = book.ledger.nextUnseenPayday(of: schedule.id, today: book.today)?.due ?? item.due
                     BillEditor(schedule: schedule, firstDue: due) { open = nil }
                         .padding(14)

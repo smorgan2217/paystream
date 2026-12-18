@@ -83,7 +83,13 @@ Sprint plan approved by Seth, 17 Dec 2026 ("Approved, continue."), from `proposa
 - [x] Seth's calendar gives Fri, Dec 18, Thu, Dec 31 (New Year's Day) and Fri, Jan 15 (engine test).
 - [x] Every edit opens in place (Seth's pick A).
 - [x] A new install starts empty, with Set up accounts and pay and Try the sample figures on Today.
-### Sprint 2.4: The Bills tab: not started
+### Sprint 2.4: The Bills tab: done, 18 Dec 2026 (0.1.5)
+
+- [x] Two views (Seth, 17 Dec 2026): Coming up by pay period (this, next, then the next time of everything else) with totals, and a month calendar with dots and the picked day's list.
+- [x] Every bill edited in its own row: all six amount rules, every repeat in the spec, due date, days until it leaves the account, the weekend and holiday rule, autopay or paid by Seth with grace, and the account. Moves between accounts too.
+- [x] A change counts from the next time no account has seen; the past keeps its dates, amounts and accounts (engine tests).
+- [x] Removing a bill asks first, in place, and keeps its history.
+- [x] The Undo bar hides while the keyboard is up.
 ### Sprint 2.5: Timeline: not started
 ### Sprint 2.6: An encrypted copy: not started
 

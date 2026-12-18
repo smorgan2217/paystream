@@ -11,16 +11,9 @@ struct BillEditor: View {
     @Environment(BookModel.self) private var book
     @Environment(\.theme) private var theme
 
-    enum Often: String, CaseIterable, Identifiable {
-        case month = "Every month", months3 = "Every 3 months", months6 = "Every 6 months", year = "Every year"
-        case week = "Every week", weeks2 = "Every 2 weeks", weeks4 = "Every 4 weeks", once = "Once"
+    enum Unit: String, CaseIterable, Identifiable {
+        case months = "Months", weeks = "Weeks", once = "Once"
         var id: String { rawValue }
-        var monthly: Int? {
-            switch self { case .month: 1; case .months3: 3; case .months6: 6; case .year: 12; default: nil }
-        }
-        var weekly: Int? {
-            switch self { case .week: 1; case .weeks2: 2; case .weeks4: 4; default: nil }
-        }
     }
 
     enum AmountKind: String, CaseIterable, Identifiable {
@@ -36,7 +29,8 @@ struct BillEditor: View {
     @State private var high = ""
     @State private var count = 3
     @State private var months = Array(repeating: "", count: 12)
-    @State private var often = Often.month
+    @State private var unit = Unit.months
+    @State private var every = 1
     @State private var lastDay = false
     @State private var due = Date.now
     @State private var lag = 0
@@ -120,12 +114,16 @@ struct BillEditor: View {
     }
 
     @ViewBuilder private var datesSection: some View {
-        Picker("How often", selection: $often) {
-            ForEach(Often.allCases) { Text($0.rawValue).tag($0) }
+        Picker("Repeats", selection: $unit) {
+            ForEach(Unit.allCases) { Text($0.rawValue).tag($0) }
         }
+        .pickerStyle(.segmented)
         .accessibilityIdentifier("bill-often")
-        DatePicker(often == .once ? "Due" : "Next due", selection: $due, displayedComponents: .date)
-        if often.monthly != nil {
+        if unit != .once {
+            Stepper(everyWords, value: $every, in: 1...(unit == .months ? 24 : 12)).accessibilityIdentifier("bill-every")
+        }
+        DatePicker(unit == .once ? "Due" : "Next due", selection: $due, displayedComponents: .date)
+        if unit == .months {
             Toggle("On the last day of the month", isOn: $lastDay).tint(theme.good)
         }
         Stepper(lag == 0 ? "Leaves the account the day it’s due" : "Leaves the account \(lag) day\(lag == 1 ? "" : "s") after it’s due",
@@ -206,16 +204,25 @@ struct BillEditor: View {
         }
     }
 
+    private var everyWords: String {
+        switch (unit, every) {
+        case (.months, 1): "Every month"
+        case (.months, 12): "Every 12 months (yearly)"
+        case (.weeks, 1): "Every week"
+        default: "Every \(every) \(unit == .months ? "months" : "weeks")"
+        }
+    }
+
     private var repeats: Repeat {
         let date = CivilDate(due)
-        if let every = often.monthly {
+        if unit == .months {
             // Keep a 29th to 31st bill on its own day unless the day itself changed.
             if let schedule, case .months(let was, let on, _) = schedule.repeats, was == every, date.day == firstDue.day, !lastDay, on != .last {
                 return .months(every: every, on: on, from: date)
             }
             return .months(every: every, on: lastDay ? .last : .day(date.day), from: date)
         }
-        if let every = often.weekly { return .weeks(every: every, from: date) }
+        if unit == .weeks { return .weeks(every: every, from: date) }
         return .once(date)
     }
 
@@ -269,14 +276,12 @@ struct BillEditor: View {
         }
         switch schedule.repeats {
         case .months(let every, let on, _):
-            let byMonths: [Int: Often] = [1: .month, 3: .months3, 6: .months6, 12: .year]
-            often = byMonths[every] ?? .month
+            unit = .months; self.every = every
             lastDay = on == .last
         case .weeks(let every, _):
-            let byWeeks: [Int: Often] = [1: .week, 2: .weeks2, 4: .weeks4]
-            often = byWeeks[every] ?? .weeks2
+            unit = .weeks; self.every = every
         case .once:
-            often = .once
+            unit = .once
         }
         switch schedule.amount {
         case .fixed(let cents): kind = .fixed; amount = cents.boxText

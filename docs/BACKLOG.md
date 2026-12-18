@@ -9,6 +9,8 @@
 - Account colors and roles (everyday, bills, spending), from the spec, section 1. Milestone 3, where spending accounts arrive.
 - Closing an account from a date while keeping its history (spec, section 1). Today an account can only be removed once nothing uses it.
 - Pay twice a month (on two set days).
+- A list of removed bills, to look back at (review S24-N3).
+- A paycheck whose parts reach different accounts on different days shows in two places (review S24-N4).
 - Changing the pay period's start day can make the current period use the previous allowance (review S23-R7).
 
 - On an iPad the Today title does not line up with the cards. Milestone 6 at the latest.

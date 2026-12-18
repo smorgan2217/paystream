@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5, 18 Dec 2026
+
+- **Bills tab**: Coming up, by pay period with what goes out and comes in, and a month Calendar with dots on bill days.
+- Tap any bill to change it right there: how much (fixed, estimates, a range, or different each month), how often, when it's due and leaves the account, autopay or paid by you, and which account. Add bills and regular moves between accounts with **+**.
+- Mark a bill paid from the Bills tab too.
+- The Undo message no longer covers what you're typing.
+
 ## 0.1.4, 18 Dec 2026
 
 - **Settings > Accounts and pay**: add your accounts, each with how low it should go and any everyday spending; add your paycheck, how often it comes, the next payday, and how it is split between accounts. Every row opens right where it is.

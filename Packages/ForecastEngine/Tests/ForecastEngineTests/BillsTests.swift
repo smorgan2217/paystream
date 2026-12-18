@@ -113,3 +113,93 @@ import Testing
         #expect(book.billItems(in: on(2026, 4, 17)...on(2026, 4, 17), today: on(2026, 3, 25)).first?.amount == usd("90"))
     }
 }
+
+/// Found by the Sprint 2.4 review (S24-R2 to R7). Each failed before its fix.
+@Suite struct BillChangeTests {
+    let today = on(2026, 3, 25)
+
+    /// The form rebuilds a repeat from the next due date, as the editor does.
+    func asEdited(_ schedule: Schedule, in book: Ledger) -> (Schedule, CivilDate) {
+        let next = book.nextUnseenPayday(of: schedule.id, today: today)!.due
+        var form = schedule
+        switch schedule.repeats {
+        case .months(let every, let on, _): form.repeats = .months(every: every, on: on, from: next)
+        case .weeks(let every, _): form.repeats = .weeks(every: every, from: next)
+        case .once: break
+        }
+        if case .bill = schedule.money { form.money = .bill([Home(from: next, account: schedule.splitAccounts(on: next)[0])]) }
+        return (form, next)
+    }
+
+    @Test func savingUnchangedChangesNothing() {
+        for schedule in Trial.ledger.schedules {
+            let (form, next) = asEdited(schedule, in: Trial.ledger)
+            #expect(Trial.ledger.savingSchedule(schedule.id, form, firstDue: next, today: today, newID: "x") == Trial.ledger, "\(schedule.name)")
+        }
+    }
+
+    @Test func aLongerLagCountsTheBillOnce() throws {
+        var (form, next) = asEdited(try #require(Trial.ledger.schedules.first { $0.id == "internet" }), in: Trial.ledger)
+        form.usualLag = 15
+        let book = Trial.ledger.savingSchedule("internet", form, firstDue: next, today: today, newID: "x")
+        let items = book.billItems(in: today...on(2026, 6, 30), today: today).filter { $0.name == "Plains Internet" }
+        #expect(Set(items.map(\.due)).count == items.count)
+        #expect(items.first?.date == on(2026, 5, 7))
+    }
+
+    @Test func aShorterLagKeepsTheNextTime() throws {
+        var (form, next) = asEdited(try #require(Trial.ledger.schedules.first { $0.id == "loan" }), in: Trial.ledger)
+        form.usualLag = 0
+        let book = Trial.ledger.savingSchedule("loan", form, firstDue: next, today: today, newID: "x")
+        #expect(book.billItems(in: today...on(2026, 5, 31), today: today).filter { $0.name == "Small loan" }.map(\.date)
+                == [on(2026, 4, 19), on(2026, 5, 19)])
+    }
+
+    @Test func movingToAnEarlierDayKeepsTheTimeNamed() throws {
+        var form = try #require(Trial.ledger.schedules.first { $0.id == "insurance" })
+        form.repeats = .months(every: 1, on: .day(5), from: on(2026, 4, 5))
+        form.money = .bill([Home(from: on(2026, 4, 5), account: Trial.everyday)])
+        let book = Trial.ledger.savingSchedule("insurance", form, firstDue: on(2026, 4, 5), today: on(2026, 3, 28), newID: "x")
+        #expect(book.billItems(in: on(2026, 3, 28)...on(2026, 5, 31), today: on(2026, 3, 28)).filter { $0.name == "Insurance" }.map(\.date)
+                == [on(2026, 4, 5), on(2026, 5, 5)])
+    }
+
+    @Test func removingAOneTimeBillThatPostedKeepsIt() throws {
+        var book = ledger([bill("40", once: on(2026, 3, 30))], allowance: "0")
+        let id = OccurrenceID(schedule: book.schedules[0].id, due: on(2026, 3, 30), account: main)
+        book.post(id, on: on(2026, 3, 24), amount: usd("40"))
+        let before = try #require(book.forecast(for: main, today: today)).balance(on: on(2026, 3, 31))
+        let removed = book.stoppingSchedule(book.schedules[0].id, today: today)
+        #expect(removed.schedules.count == 1 && removed.notes[id]?.posting != nil)
+        #expect(removed.forecast(for: main, today: today)?.balance(on: on(2026, 3, 31)) == before)
+    }
+
+    @Test func estimatesKeepTheirHistoryAcrossAChange() throws {
+        var book = Trial.ledger
+        book.post(OccurrenceID(schedule: "water", due: on(2026, 3, 17), account: Trial.everyday), on: on(2026, 3, 17), amount: usd("99"))
+        var (form, next) = asEdited(try #require(book.schedules.first { $0.id == "water" }), in: book)
+        form.automatic = false
+        let changed = book.savingSchedule("water", form, firstDue: next, today: today, newID: "x")
+        #expect(changed.schedules.count == book.schedules.count + 1)
+        #expect(changed.billItems(in: on(2026, 4, 17)...on(2026, 4, 17), today: today).first?.amount == usd("99"))
+    }
+
+    /// A bill already sent keeps the amount it was sent for.
+    @Test func aPaidTimeKeepsItsForm() throws {
+        var book = Trial.ledger
+        book.notes[OccurrenceID(schedule: "home", due: on(2026, 4, 1), account: Trial.everyday)] = OccurrenceNote(paid: true)
+        var (form, _) = asEdited(try #require(book.schedules.first { $0.id == "home" }), in: book)
+        form.amount = .fixed(usd("1500"))
+        let changed = book.savingSchedule("home", form, firstDue: on(2026, 4, 1), today: today, newID: "x")
+        let items = changed.billItems(in: today...on(2026, 5, 31), today: today).filter { $0.name == "Home payment" }
+        #expect(items.map(\.amount) == [usd("1450"), usd("1500")])
+    }
+
+    /// Every N weeks or months, any N (spec, section 3).
+    @Test func anyNumberOfWeeksOrMonths() {
+        let every3Weeks = Repeat.weeks(every: 3, from: on(2026, 1, 5))
+        #expect(every3Weeks.dates(in: on(2026, 1, 1)...on(2026, 2, 28)) == [on(2026, 1, 5), on(2026, 1, 26), on(2026, 2, 16)])
+        let every2Months = Repeat.months(every: 2, on: .day(10), from: on(2026, 1, 1))
+        #expect(every2Months.dates(in: on(2026, 1, 1)...on(2026, 6, 30)) == [on(2026, 1, 10), on(2026, 3, 10), on(2026, 5, 10)])
+    }
+}

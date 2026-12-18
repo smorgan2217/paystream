@@ -140,7 +140,7 @@ public struct PaycheckPlan: Hashable, Sendable {
 
 extension Ledger {
     /// Has a payday reached any account: confirmed, or in a check-in's balance?
-    private func seen(_ schedule: Schedule, due: CivilDate) -> Bool {
+    func seen(_ schedule: Schedule, due: CivilDate) -> Bool {
         let accounts = Set(schedule.splitAccounts(on: due))
         let counted = Set(checkIns.flatMap(\.included))
         return accounts.contains { account in
@@ -166,49 +166,66 @@ extension Ledger {
         return savingSchedule(id, form, firstDue: firstDue, today: today, newID: newID)
     }
 
+    /// The last time of a schedule that keeps its old form: anything an account has seen, that Seth has paid,
+    /// or whose day has passed.
+    func keptThrough(_ schedule: Schedule, today: CivilDate) -> (due: CivilDate, expected: CivilDate)? {
+        let end = min(schedule.activeTo ?? (today + 800), today + 800)
+        guard schedule.activeFrom <= end else { return nil }
+        return schedule.dates(expectedIn: schedule.activeFrom...end).last { time in
+            time.expected < today || seen(schedule, due: time.due)
+                || schedule.splitAccounts(on: time.due).contains { notes[OccurrenceID(schedule: schedule.id, due: time.due, account: $0)]?.paid == true }
+        }
+    }
+
     /// Adds a schedule (`id` nil) or changes one to `form`. `firstDue` is the plain due date of its next time.
-    /// A new name or grace changes it in place. Any other change counts from the next time no account has seen:
-    /// if it came before then, the old one ends the day before and a new one starts, so the past keeps its dates,
-    /// amounts and accounts. Notes about times that now belong to the new one go with them.
+    ///
+    /// Each due date belongs to exactly one version. Times already seen, paid or past keep the old form; the new one
+    /// starts at `firstDue`, or the first time after those. A new name or grace, or a repeat that gives the same dates,
+    /// changes it in place. A new version's id is the old one's root plus `+newID`, so estimates keep their history.
     public func savingSchedule(_ id: ScheduleID?, _ form: Schedule, firstDue: CivilDate, today: CivilDate, newID: ScheduleID) -> Ledger {
         var ledger = self
-        let firstExpected = form.businessDays.apply(to: firstDue + form.usualLag)
-        func shaped(_ cut: CivilDate, id: ScheduleID) -> Schedule {
+        func firstTime(_ schedule: Schedule, from due: CivilDate) -> CivilDate {
+            let next = schedule.repeats.dates(in: due...(due + 800)).first ?? due
+            return schedule.businessDays.apply(to: next + schedule.usualLag)
+        }
+        func shaped(from due: CivilDate, id: ScheduleID) -> Schedule {
             var new = form
             new.id = id
-            new.activeFrom = cut
             new.activeTo = nil
             // From-dates for the new one reach well back, so a long lag between due and arrival is still covered.
             switch form.money {
-            case .paycheck(let splits): new.money = .paycheck([DepositSplit(from: cut - 400, parts: splits.last?.parts ?? [])])
-            case .bill(let homes): new.money = .bill([Home(from: cut - 400, account: homes.last?.account ?? "")])
+            case .paycheck(let splits): new.money = .paycheck([DepositSplit(from: due - 400, parts: splits.last?.parts ?? [])])
+            case .bill(let homes): new.money = .bill([Home(from: due - 400, account: homes.last?.account ?? "")])
             case .transfer: break
             }
+            new.activeFrom = firstTime(new, from: due)
             return new
         }
         guard let id, let index = schedules.firstIndex(where: { $0.id == id }) else {
-            ledger.schedules.append(shaped(firstExpected, id: newID))
+            ledger.schedules.append(shaped(from: firstDue, id: newID))
             return ledger
         }
         var old = schedules[index]
-        let boundary = nextUnseenPayday(of: id, today: today)
-        if old.sameMoney(as: form, on: boundary?.due ?? firstDue) {
+        let kept = keptThrough(old, today: today)
+        let next = nextUnseenPayday(of: id, today: today)?.due ?? firstDue
+        if old.sameMoney(as: form, on: next, around: today) {
             ledger.schedules[index].name = form.name
             ledger.schedules[index].grace = form.grace
             return ledger
         }
-        // The new form starts at whichever is later: the next time he named, or the next one not yet seen.
-        let cut = max(firstExpected, boundary?.expected ?? today)
-        if old.activeFrom >= cut || old.dates(expectedIn: old.activeFrom...(cut - 1)).isEmpty {
-            ledger.schedules[index] = shaped(cut, id: id)
+        let start = kept.map { max(firstDue, $0.due + 1) } ?? firstDue
+        guard let kept else {
+            ledger.schedules[index] = shaped(from: start, id: id)
             return ledger
         }
-        let new = shaped(cut, id: newID)
-        old.activeTo = cut - 1
+        var newID = ScheduleID(rawValue: "\(id.root)+\(newID.rawValue)")
+        while schedules.contains(where: { $0.id == newID }) { newID = ScheduleID(rawValue: newID.rawValue + "+") }
+        let new = shaped(from: start, id: newID)
+        old.activeTo = kept.expected
         ledger.schedules[index] = old
         ledger.schedules.insert(new, at: index + 1)
-        let moved = Set(new.dates(expectedIn: cut...(cut + 400)).map(\.due))
-        for (key, note) in notes where key.schedule == id && moved.contains(key.due) {
+        // What was noted about times that now belong to the new version goes with them.
+        for (key, note) in notes where key.schedule == id && key.due >= start {
             ledger.notes[key] = nil
             ledger.notes[OccurrenceID(schedule: newID, due: key.due, account: key.account)] = note
         }
@@ -218,18 +235,15 @@ extension Ledger {
     /// Stops a paycheck from its next unseen payday. One that never came is removed.
     public func stoppingPaycheck(_ id: ScheduleID, today: CivilDate) -> Ledger { stoppingSchedule(id, today: today) }
 
-    /// Stops a schedule from the next time no account has seen. Past times stay; one that never came is removed.
+    /// Stops a schedule after the last time that was seen, paid or past. One with no such time is removed.
     public func stoppingSchedule(_ id: ScheduleID, today: CivilDate) -> Ledger {
         guard let index = schedules.firstIndex(where: { $0.id == id }) else { return self }
         var ledger = self
-        var schedule = schedules[index]
-        let cut = nextUnseenPayday(of: id, today: today)?.expected ?? today
-        if schedule.activeFrom >= cut || schedule.dates(expectedIn: schedule.activeFrom...(cut - 1)).isEmpty {
+        if let kept = keptThrough(schedules[index], today: today) {
+            ledger.schedules[index].activeTo = kept.expected
+        } else {
             ledger.schedules.remove(at: index)
             ledger.notes = ledger.notes.filter { $0.key.schedule != id }
-        } else {
-            schedule.activeTo = cut - 1
-            ledger.schedules[index] = schedule
         }
         return ledger
     }
@@ -242,8 +256,10 @@ extension Ledger {
 
 extension Schedule {
     /// Does `form` move the same money, in the same accounts, on the same dates, from the time due on `due`?
-    func sameMoney(as form: Schedule, on due: CivilDate) -> Bool {
-        guard repeats == form.repeats, businessDays == form.businessDays, usualLag == form.usualLag,
+    /// Two repeats that give the same dates count as the same.
+    func sameMoney(as form: Schedule, on due: CivilDate, around today: CivilDate) -> Bool {
+        let window = (today - 800)...(today + 800)
+        guard repeats.dates(in: window) == form.repeats.dates(in: window), businessDays == form.businessDays, usualLag == form.usualLag,
               amount == form.amount, automatic == form.automatic else { return false }
         switch (money, form.money) {
         case (.paycheck, .paycheck(let splits)): return split(on: due)?.parts == splits.last?.parts
@@ -261,4 +277,9 @@ extension Schedule {
         case .transfer(let from, let to): [from, to]
         }
     }
+}
+
+extension ScheduleID {
+    /// The schedule a version came from: `water+…` is a version of `water`.
+    public var root: String { String(rawValue.prefix { $0 != "+" }) }
 }
