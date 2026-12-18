@@ -29,3 +29,4 @@ Every push runs the engine, theme and store tests on a Linux builder. The app is
 ## Known flaky tests
 
 - `testLargestText`: a screenshot timed out once on a GitHub Mac (0.1.1) and passed on the rerun.
+- `testEveryThemeIsAccessible`: Apple's audit once failed to finish in time (0.1.5), finding nothing; it passed in the runs before.

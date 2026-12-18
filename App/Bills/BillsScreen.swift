@@ -225,12 +225,14 @@ private struct BillCalendar: View {
             }
             let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(Array(["S", "M", "T", "W", "T", "F", "S"].enumerated()), id: \.offset) { _, letter in
+                // Each kind of cell has its own ids: the grid drops cells whose ids repeat.
+                ForEach(Array(["S", "M", "T", "W", "T", "F", "S"].enumerated()).map { ("letter-\($0.offset)", $0.element) }, id: \.0) { _, letter in
                     Text(letter).font(.caption.weight(.semibold)).foregroundStyle(theme.secondary).accessibilityHidden(true)
                 }
-                ForEach(0..<shown.first.weekday.rawValue, id: \.self) { _ in Color.clear.frame(height: 44) }
-                ForEach(0...(shown.last - shown.first), id: \.self) { offset in
-                    dayButton(shown.first + offset, items: shown.days[shown.first + offset] ?? [], picked: day)
+                ForEach((0..<shown.first.weekday.rawValue).map { "blank-\($0)" }, id: \.self) { _ in Color.clear.frame(height: 44) }
+                ForEach((0...(shown.last - shown.first)).map { (id: "day-\($0)", date: shown.first + $0) }, id: \.id) { cell in
+                    let date = cell.date
+                    dayButton(date, items: shown.days[date] ?? [], picked: day)
                 }
             }
             HStack(spacing: 14) {

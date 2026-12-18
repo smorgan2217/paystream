@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6, 18 Dec 2026
+
+- The Bills calendar shows the first week of every month (it was missing).
+
 ## 0.1.5, 18 Dec 2026
 
 - **Bills tab**: Coming up, by pay period with what goes out and comes in, and a month Calendar with dots on bill days.

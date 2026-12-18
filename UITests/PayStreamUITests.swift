@@ -260,6 +260,7 @@ final class PayStreamUITests: XCTestCase {
         app.buttons["Calendar"].firstMatch.tap()
         let tenth = app.buttons["day-3-10"]
         XCTAssertTrue(tenth.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["day-3-1"].exists, "The first week of the month is shown")
         tenth.tap()
         XCTAssertTrue(app.buttons["bill-Prairie Power"].waitForExistence(timeout: 5))
         picture("bills-calendar", app)
