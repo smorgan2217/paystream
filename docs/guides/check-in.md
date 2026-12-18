@@ -1,6 +1,6 @@
 # Checking in
 
-*Version 0.1.0. In this version the accounts are made up, so you can try it safely.*
+*Version 0.1.1. In this version the accounts are made up, so you can try it safely.*
 
 A check-in tells PayStream what your bank shows right now. It takes the real balance, works out what you have spent since last time, and starts the forecast again from there. You never list what you spent.
 
@@ -12,6 +12,7 @@ A check-in tells PayStream what your bank shows right now. It takes the real bal
    - Tick what your bank shows as gone, including pending items. Automatic payments two or more days old start ticked.
    - Change an amount if the real one is different. It counts even if you leave the item unticked.
    - On payday, tick your paycheck if it is already in the balance.
+   - **Arrived early?** lists what is due in the next three days. If your bank already shows one, tick it. It counts as posted today and won't be counted again on its own day.
 4. Read the result: what you spent, what is left for this pay period, and what will be safe to spend.
 5. Tap **Save check-in**. Undo stays on screen for a few seconds.
 

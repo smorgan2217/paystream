@@ -1,6 +1,9 @@
 /// A check-in being filled in. Its figures come from saving it to a copy of the ledger, so what it
 /// shows while typing and what the app shows after saving can never differ.
 public struct CheckInDraft: Sendable {
+    /// How far ahead a check-in looks for money that arrived early.
+    public static let earlyDays = 3
+
     public struct Item: Hashable, Sendable, Identifiable {
         public var occurrence: Occurrence
         public var ticked: Bool
@@ -8,6 +11,8 @@ public struct CheckInDraft: Sendable {
         public var amount: Cents?
         /// The day it counts as posted, when ticked.
         public let postsOn: CivilDate
+        /// Due in the next few days. Listed in case it has arrived early.
+        public var early: Bool { occurrence.posting == nil && occurrence.expected > postsOn }
         public var id: OccurrenceID { occurrence.id }
     }
 
@@ -51,16 +56,17 @@ public struct CheckInDraft: Sendable {
     private static func items(in ledger: Ledger, account: AccountID, today: CivilDate) -> [Item] {
         let last = ledger.checkIns(for: account).last?.date
         let counted = Set(ledger.checkIns(for: account).flatMap(\.included))
-        return ledger.occurrences(for: account, in: (today - 400)...today, today: today).compactMap { occurrence in
+        return ledger.occurrences(for: account, in: (today - 400)...(today + earlyDays), today: today).compactMap { occurrence in
             // A check-in on or after its day that did not have it means it posted later than that.
             let missed = last.map { $0 >= occurrence.expected } ?? false
-            let postsOn = occurrence.posting?.date ?? (missed ? today : occurrence.expected)
+            // Something early has posted today, if it has.
+            let postsOn = occurrence.posting?.date ?? (missed || occurrence.expected > today ? today : occurrence.expected)
             switch occurrence.state {
             case .skipped: return nil
             case .posted where counted.contains(occurrence.id): return nil
             case .posted: return Item(occurrence: occurrence, ticked: true, amount: occurrence.amount.magnitude, postsOn: postsOn)
             default:
-                let ticked = occurrence.automatic && today - occurrence.expected >= 2
+                let ticked = occurrence.automatic && today - occurrence.expected >= 2 && occurrence.expected <= today
                 return Item(occurrence: occurrence, ticked: ticked, amount: occurrence.amount.magnitude, postsOn: postsOn)
             }
         }

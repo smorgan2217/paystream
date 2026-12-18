@@ -31,7 +31,7 @@ How much will be in each account on any future day, can I trust that number, and
 ## 4. Check-in
 
 1. Tap the balance; the card opens in place. Type the available balance from the bank.
-2. Below it are the items due by today and not yet posted. Autopay items two or more days past start ticked. Each has an editable amount.
+2. Below it are the items due by today and not yet posted, then, under **Arrived early?**, anything due in the next three days, unticked (Seth, 17 Dec 2026). Ticking an early item counts it as posted today. Autopay items two or more days past start ticked. Each has an editable amount.
 3. The card shows, as you type, what was spent since the last check-in, what is left of the allowance, and what safe to spend will be.
 4. Save. The forecast restarts from the real number.
 

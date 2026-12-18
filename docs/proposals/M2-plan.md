@@ -1,6 +1,6 @@
 # Proposal: Milestone 2, my real money (0.2.0)
 
-*For Seth to approve. 17 Dec 2026.*
+*Approved by Seth, 17 Dec 2026: "Approved, continue."*
 
 **At the end Seth can** enter his own accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy.
 

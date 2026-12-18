@@ -29,9 +29,10 @@ import ForecastSamples
 
     @Test func theCheckIn() throws {
         var draft = draft()
-        #expect(draft.items.map(\.occurrence.name) == ["Prairie Power", "Summit Mobile"])
-        #expect(draft.items.map(\.ticked) == [true, false])
-        #expect(draft.items.map(\.amount) == [usd("162.40"), usd("95")])
+        #expect(draft.items.map(\.occurrence.name) == ["Prairie Power", "Summit Mobile", "Home payment"])
+        #expect(draft.items.map(\.ticked) == [true, false, false])
+        #expect(draft.items.map(\.early) == [false, false, true])
+        #expect(draft.items.map(\.amount) == [usd("162.40"), usd("95"), usd("1450")])
         #expect(draft.result(id: "new") == nil)
 
         draft.balance = usd("2237.60")
@@ -55,7 +56,7 @@ import ForecastSamples
         #expect(after.balanceNow == usd("2237.60"))
         // Prairie Power is settled and is not offered again.
         let next = CheckInDraft(ledger: result.ledger, account: Trial.everyday, today: Trial.today)
-        #expect(next.items.map(\.occurrence.name) == ["Summit Mobile"])
+        #expect(next.items.map(\.occurrence.name) == ["Summit Mobile", "Home payment"])
         // The other account is untouched.
         #expect(result.ledger.forecast(for: Trial.truck, today: Trial.today)?.days == Trial.ledger.forecast(for: Trial.truck, today: Trial.today)?.days)
     }
@@ -383,10 +384,11 @@ import ForecastSamples
 
         let payday = on(2026, 3, 20)
         var second = CheckInDraft(ledger: book, account: Trial.everyday, today: payday)
-        #expect(second.items.map(\.occurrence.name) == ["Summit Mobile", "Home payment", "City water and trash", "Tunebox", "Paycheck"])
-        #expect(second.items.map(\.ticked) == [true, false, true, true, false])
+        #expect(second.items.map(\.occurrence.name) == ["Summit Mobile", "Home payment", "City water and trash", "Tunebox", "Paycheck", "Plains Internet", "Small loan"])
+        #expect(second.items.map(\.ticked) == [true, false, true, true, false, false, false])
+        #expect(second.items.map(\.early) == [false, false, false, false, false, true, true])
         second.balance = usd("2600")
-        for index in second.items.indices { second.items[index].ticked = true }
+        for index in second.items.indices where !second.items[index].early { second.items[index].ticked = true }
         let result = try #require(second.result(id: "b"))
         #expect(result.spent == usd("93.41"))
         #expect(result.forecast.spending.spent == usd("293.41") && result.forecast.spending.over == usd("13.41"))
@@ -442,7 +444,7 @@ import ForecastSamples
         var changed = Trial.ledger
         changed.notes[home] = OccurrenceNote(paid: true)
         draft.follow(changed, today: Trial.today)
-        #expect(draft.items.map(\.ticked) == [true, true])
+        #expect(draft.items.map(\.ticked) == [true, true, false])
         let saved = try #require(draft.result(id: "a"))
         #expect(saved.spent == usd("200"))
         #expect(saved.ledger.notes[home]?.paid == true)
@@ -452,7 +454,7 @@ import ForecastSamples
         var draft = CheckInDraft(ledger: Trial.ledger, account: Trial.everyday, today: Trial.today)
         draft.balance = usd("2200")
         draft.follow(Trial.ledger, today: on(2026, 3, 15))
-        #expect(draft.items.map(\.ticked) == [true, true])
+        #expect(draft.items.prefix(2).map(\.ticked) == [true, true])
         #expect(draft.result(id: "a")?.ledger.checkIns.last?.date == on(2026, 3, 15))
     }
 
@@ -478,7 +480,7 @@ import ForecastSamples
         let result = try #require(draft.result(id: "a"))
         #expect(result.forecast.safeToSpend.amount == usd("283.41"))
         let next = CheckInDraft(ledger: result.ledger, account: Trial.everyday, today: Trial.today)
-        #expect(next.items.map(\.amount) == [usd("105")])
+        #expect(next.items.first?.amount == usd("105"))
     }
 
     /// R9.
@@ -520,5 +522,47 @@ import ForecastSamples
         second.items[0].ticked = true
         second.balance = usd("2100")
         #expect(second.result(id: "b")?.ledger.notes[key("power", on(2026, 3, 10), Trial.everyday)]?.posting?.date == on(2026, 3, 16))
+    }
+}
+
+/// Money that arrives before its date (Seth, 17 Dec 2026: list the next three days, unticked).
+@Suite struct EarlyTests {
+    let today = on(2026, 3, 13)
+
+    @Test func anEarlyPaycheckIsCountedOnce() throws {
+        var book = ledger([pay("500", .once(on(2026, 3, 16)))], allowance: "0")
+        var draft = CheckInDraft(ledger: book, account: main, today: today)
+        #expect(draft.items.map(\.early) == [true] && draft.items.map(\.ticked) == [false])
+        #expect(draft.items[0].postsOn == today)
+        draft.balance = usd("1500")
+        // Unticked, it is more than expected.
+        #expect(draft.result(id: "a")?.needsAnswer == true)
+        draft.items[0].ticked = true
+        let result = try #require(draft.result(id: "a"))
+        #expect(result.spent == .zero)
+        #expect(result.forecast.days.allSatisfy { $0.balance == usd("1500") })
+        book = result.ledger
+        for day in 14...20 { #expect(book.forecast(for: main, today: on(2026, 3, day))?.balanceNow == usd("1500")) }
+        #expect(CheckInDraft(ledger: book, account: main, today: on(2026, 3, 14)).items.isEmpty)
+    }
+
+    @Test func anEarlyBillIsNotSpending() throws {
+        var draft = CheckInDraft(ledger: ledger([bill("50", once: on(2026, 3, 16))], allowance: "0"), account: main, today: today)
+        draft.balance = usd("950")
+        draft.items[0].ticked = true
+        let result = try #require(draft.result(id: "a"))
+        #expect(result.spent == .zero && result.forecast.balance(on: on(2026, 3, 16)) == usd("950"))
+    }
+
+    @Test func onlyThreeDaysAhead() {
+        let draft = CheckInDraft(ledger: ledger([bill("50", once: on(2026, 3, 17))], allowance: "0"), account: main, today: today)
+        #expect(draft.items.isEmpty)
+    }
+
+    @Test func leftUntickedItStaysOnItsDay() throws {
+        var draft = CheckInDraft(ledger: ledger([bill("50", once: on(2026, 3, 15))], allowance: "0"), account: main, today: today)
+        draft.balance = usd("1000")
+        let result = try #require(draft.result(id: "a"))
+        #expect(result.forecast.balance(on: on(2026, 3, 14)) == usd("1000") && result.forecast.balance(on: on(2026, 3, 15)) == usd("950"))
     }
 }

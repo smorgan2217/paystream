@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1, 17 Dec 2026
+
+- A check-in also lists what is due in the next three days, under "Arrived early?". If your bank already shows one, tick it and it is counted once.
+
 ## 0.1.0, 17 Dec 2026
 
 The check-in trial. All accounts and figures are made up.

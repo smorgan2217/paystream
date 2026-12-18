@@ -10,7 +10,7 @@ Status words: **Not started**, **In progress**, **Waiting on Seth**, **Approved*
 | --- | --- | --- | --- | --- |
 | 0. Plan | Read an approved design, architecture, spec and plan | - | none | Approved 17 Dec 2026 |
 | 1. Check-in trial | Do a check-in on his iPhone with made-up accounts, and judge whether it is quick and the number is believable | 3 | 0.1.0 | Approved 17 Dec 2026 |
-| 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 | 0.2.0 | Plan waiting on Seth (`proposals/M2-plan.md`) |
+| 2. My real money | Enter his accounts, paychecks and bills, see the Timeline up to a year out, check in, and save an encrypted copy | 6 | 0.2.0 | In progress |
 | 3. Looking ahead | See the deposit each account needs, try a spending account in What if, and be alerted in time | 4 (estimate) | 0.3.0 | Not started |
 | 4. Statements | Import a bank PDF on the phone and have it confirm the month | 4 (estimate) | 0.4.0 | Not started |
 | 5. Bill emails | Forward a bill and see the forecast update itself | 4 (estimate) | 0.5.0 | Not started |
@@ -56,11 +56,26 @@ No new screens. The math, tested on its own, with an in-sprint review.
 
 Then the gate: full tests, independent review, walkthrough and questions.
 
+## Milestone 2: My real money
+
+Sprint plan approved by Seth, 17 Dec 2026 ("Approved, continue."), from `proposals/M2-plan.md`, which has each sprint's detail.
+
+### Sprint 2.1: Early items, and design options: done, 17 Dec 2026 (0.1.1)
+
+- [x] A check-in lists anything due in the next three days, unticked, under "Arrived early?". Ticking one counts it as posted today.
+- [x] Engine tests cover early money in and out, including a paycheck a day early that is counted once.
+- [x] A canvas in all three themes with three options each for Save with the keyboard up, the Bills list, and setting up accounts and pay: [Sprint 2.1 options](https://claude.ai/artifact/Seyp1uAcH4w8kTwHP5TLkn). Waiting for Seth's picks.
+
+### Sprint 2.2: Real storage, and Save with the keyboard up: not started
+### Sprint 2.3: Accounts and the pay calendar: not started
+### Sprint 2.4: The Bills tab: not started
+### Sprint 2.5: Timeline: not started
+### Sprint 2.6: An encrypted copy: not started
+
 ## Later milestones (outline)
 
 Each gets its sprint plan when reached.
 
-- **2. My real money:** storage; accounts, pay calendar and deposit splits; the Bills tab; posting, skipping and moving; Timeline; encrypted export and import. Options for the Bills list and setup screens come first. *Done when* a full month of made-up bills matches a hand-worked answer, every edit opens in place, and an export restores onto an empty app.
 - **3. Looking ahead:** funding (recommended and actual amounts, more or less) and lead time; the sign-ins and renewals page; What if; all alerts but email and statement ones; a week of daily use. *Done when* the spec's truck example gives $330, March 20 and $180; a what-if changes nothing live; each alert fires once.
 - **4. Statements:** reader, totals check, matching, testing each check-in against the statement, review, apply. *Done when* a clean, a scanned and an odd-line statement import correctly, an unbalanced one is refused by page, a check-in with pending items lines up and a mistyped one is caught, and airplane mode makes no difference.
 - **5. Bill emails:** a sign-in trial first, then senders, readers, review and background checks. *Done when* a forwarded bill updates the right item with one alert, an unknown sender changes nothing, and a repeat counts once.

@@ -36,12 +36,8 @@ struct CheckInForm: View {
 
             balanceBox
 
-            if !draft.items.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(draft.items.contains { $0.occurrence.isMoneyIn } ? "Has this posted?" : "Has this come out?").font(.headline)
-                    ForEach($draft.items) { $item in row($item) }
-                }
-            }
+            group(draft.items.contains { !$0.early && $0.occurrence.isMoneyIn } ? "Has this posted?" : "Has this come out?", early: false)
+            group("Arrived early?", early: true)
 
             outcome(result)
 
@@ -89,6 +85,18 @@ struct CheckInForm: View {
             .onTapGesture { focus = .balance }
             if !balanceText.isEmpty, draft.balance == nil {
                 Text("That isn’t an amount. Try 1234.56.").font(.footnote).foregroundStyle(theme.attention)
+            }
+        }
+    }
+
+    /// Items due by today, or the few due soon in case they came early.
+    @ViewBuilder private func group(_ title: String, early: Bool) -> some View {
+        if draft.items.contains(where: { $0.early == early }) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                ForEach($draft.items) { $item in
+                    if item.early == early { row($item) }
+                }
             }
         }
     }
@@ -153,6 +161,7 @@ struct CheckInForm: View {
     private func status(_ item: CheckInDraft.Item) -> String {
         let occurrence = item.occurrence
         if item.ticked { return "Posted \(item.postsOn.short)" }
+        if item.early { return "Due \(occurrence.expected.short)" }
         if occurrence.isMoneyIn, occurrence.expected < draft.today { return "Expected \(occurrence.expected.short). Not counted yet" }
         return "Assumed tomorrow"
     }
