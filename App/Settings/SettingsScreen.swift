@@ -8,6 +8,7 @@ struct SettingsScreen: View {
         NavigationStack {
             List {
                 Section {
+                    NavigationLink("Accounts and pay") { AccountsScreen() }
                     NavigationLink("Appearance") { AppearanceScreen() }
                     NavigationLink("Sample figures") { SampleScreen() }
                     NavigationLink("About") { AboutScreen() }

@@ -7,7 +7,7 @@ final class PayStreamUITests: XCTestCase {
         continueAfterFailure = true
         let app = XCUIApplication()
         if let theme { app.launchArguments = ["-theme", theme, "-matchesPhone", "NO"] }
-        if fresh { app.launchArguments.append("-startFresh") }
+        if fresh { app.launchArguments += ["-startFresh", "-withSample"] }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launchArguments += extra
         app.launch()
@@ -175,6 +175,47 @@ final class PayStreamUITests: XCTestCase {
         XCTAssertTrue(app.switches.firstMatch.value as? String == "1")
         XCTAssertTrue(app.staticTexts["showing-theme"].label.contains("Light"))
         // Switching the phone itself to dark is checked on a real phone: the GitHub simulator ignored it (0.1.2).
+    }
+
+    /// A new install starts empty; an account and a paycheck can be set up in place.
+    @MainActor func testSettingUpFromEmpty() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-theme", "light", "-matchesPhone", "NO", "-startFresh"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["No accounts yet"].waitForExistence(timeout: 20))
+        picture("empty-today", app)
+        app.buttons["set-up"].tap()
+        app.buttons["Add account"].tap()
+        let name = app.textFields["account-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Main checking")
+        let floor = app.textFields["account-floor"]
+        floor.tap()
+        floor.typeText("250")
+        app.switches["account-spends"].tap()
+        let allowance = app.textFields["account-allowance"]
+        allowance.tap()
+        allowance.typeText("300")
+        picture("account-editor", app)
+        app.buttons["editor-done"].tap()
+        XCTAssertTrue(app.buttons["account-Main checking"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["account-Main checking"].label.contains("$300.00 a pay period"))
+
+        app.buttons["Add a paycheck"].tap()
+        let pay = app.textFields["paycheck-amount"]
+        XCTAssertTrue(pay.waitForExistence(timeout: 5))
+        pay.tap()
+        pay.typeText("2000")
+        picture("paycheck-editor", app)
+        app.buttons["editor-done"].tap()
+        XCTAssertTrue(app.buttons["paycheck-Paycheck"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "payday").count, 4)
+        picture("accounts-and-pay", app)
+
+        // Today now offers a first check-in for it.
+        app.buttons["Today"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Check in to start Main checking"].waitForExistence(timeout: 5))
     }
 
     @MainActor func testSettings() {

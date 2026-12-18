@@ -7,7 +7,7 @@ import Foundation
 @Observable
 final class BookModel {
     /// Where something went wrong, so it is said right there.
-    enum Place: Hashable { case checkIn(AccountID), needsYou, sample }
+    enum Place: Hashable { case checkIn(AccountID), needsYou, sample, setup }
 
     struct Failure: Equatable {
         let place: Place, words: String
@@ -49,7 +49,11 @@ final class BookModel {
         #else
         failSaves = false
         #endif
-        book = Self.sample(firstOpened: .now)
+        book = Self.empty(firstOpened: .now)
+        #if DEBUG
+        // The simulator tests start from the sample.
+        if arguments.contains("-withSample") { book = Self.sample(firstOpened: .now) }
+        #endif
         do {
             let opened = try file.open()
             if let kept = opened.book {
@@ -57,12 +61,18 @@ final class BookModel {
                 // Bring an older form up to date on disk at once.
                 if opened.opened != .kept { try? file.save(kept) }
             } else {
-                // Until accounts can be added (Sprint 2.3), a new install starts with the sample.
+                // A new install starts empty, with a way in to add an account or try the sample.
                 try? file.save(book)
             }
         } catch {
             problem = error
         }
+    }
+
+    private static func empty(firstOpened: Date) -> Book {
+        let today = CivilDate.phoneToday
+        let period = PayPeriod(start: today - (today.weekday.rawValue + 1) % 7, days: 14)
+        return Book(firstOpened: firstOpened, ledger: Ledger(accounts: [], schedules: [], payPeriod: period))
     }
 
     private static func sample(firstOpened: Date) -> Book {
@@ -118,9 +128,7 @@ final class BookModel {
 
     /// Removes every account, bill and check-in. The day PayStream first opened is kept.
     func clearEverything() {
-        let today = CivilDate.phoneToday
-        let empty = Ledger(accounts: [], schedules: [], payPeriod: PayPeriod(start: today - (today.weekday.rawValue + 1) % 7, days: 14))
-        let next = Book(firstOpened: book.firstOpened, ledger: empty)
+        let next = Self.empty(firstOpened: book.firstOpened)
         if write(next, at: .sample) { book = next; undo = nil }
     }
 

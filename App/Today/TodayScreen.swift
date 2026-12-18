@@ -22,8 +22,14 @@ struct TodayScreen: View {
                             ContentUnavailableView {
                                 Label("No accounts yet", systemImage: "building.columns").foregroundStyle(theme.ink)
                             } description: {
-                                Text("Adding your accounts arrives in Sprint 2.3. Until then, the sample figures can be loaded in Settings.")
+                                Text("Add your checking accounts and your paycheck to see what’s safe to spend. Or try PayStream with made-up figures first.")
                                     .foregroundStyle(theme.secondary)
+                            } actions: {
+                                NavigationLink("Set up accounts and pay") { AccountsScreen() }
+                                    .buttonStyle(MainButtonStyle())
+                                    .accessibilityIdentifier("set-up")
+                                Button("Try the sample figures") { book.loadSample() }
+                                    .buttonStyle(SmallButtonStyle())
                             }
                         }
                         accounts
