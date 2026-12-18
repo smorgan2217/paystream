@@ -133,7 +133,7 @@ struct CheckInForm: View {
                 .monospacedDigit()
                 .focused($focus, equals: .amount(occurrence.id))
                 .padding(.horizontal, 12)
-                .frame(width: textSize.isAccessibilitySize ? nil : 108)
+                .frame(width: textSize.isAccessibilitySize ? nil : 124)
                 .frame(minHeight: 46)
                 .background(theme.field, in: .rect(cornerRadius: 12))
                 .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(edge(of: item.wrappedValue), lineWidth: 1) }

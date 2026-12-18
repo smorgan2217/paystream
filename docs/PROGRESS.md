@@ -7,6 +7,7 @@ Newest first.
 - **Built:** a check-in also lists what is due in the next three days, unticked, under "Arrived early?". Ticking one counts it as posted today, so an early paycheck is counted once and never taken for a deposit.
 - **Design options:** [a canvas](https://claude.ai/artifact/Seyp1uAcH4w8kTwHP5TLkn) with three options each for Save with the keyboard up, the Bills list, and setting up accounts and pay, in all three themes.
 - **Tests:** engine 73 passed (4 new for early items; the trial's expected lists now include the home payment, due March 16, as possibly early). Simulator results are in the sprint report.
+- **Found by the simulator tests:** the amount box was too narrow for $1,450.00; widened.
 - **Not tested:** a real phone.
 
 ## 17 Dec 2026: Milestone 1 gate, v0.1.0 (waiting for Seth)
